@@ -20,6 +20,12 @@ PORT = 8000
 # sem precisar passar pelo anterior. Mude pra False pra reativar o bloqueio.
 LIBERAR_TODOS = True
 
+# Autor dos commits automáticos deste projeto (LeunamGuilherme, dono do
+# projeto). Não altera o git config da máquina — a identidade vai junto
+# em cada commit via `git -c`.
+GIT_AUTOR_NOME = "LeunamGuilherme"
+GIT_AUTOR_EMAIL = "LeunamGuilherme@users.noreply.github.com"
+
 
 def carregar_niveis() -> list[dict]:
     niveis = []
@@ -47,11 +53,20 @@ def salvar_progresso(prog: dict) -> None:
 
 
 def commit_solucao(pasta: Path, nivel_id: int) -> None:
-    """Guarda a solução concluída no histórico git (um commit por exercício)."""
+    """Guarda a solução concluída no histórico git (um commit por exercício).
+
+    A identidade do autor vai via `git -c` apenas neste commit — não mexe
+    no git config da máquina nem afeta outros projetos.
+    """
     rel = pasta.relative_to(REPO) / "solucao.py"
     subprocess.run(["git", "add", str(rel)], cwd=REPO, capture_output=True)
     subprocess.run(
-        ["git", "commit", "-m", f"Exercício nível {nivel_id} concluído"],
+        [
+            "git",
+            "-c", f"user.name={GIT_AUTOR_NOME}",
+            "-c", f"user.email={GIT_AUTOR_EMAIL}",
+            "commit", "-m", f"Exercício nível {nivel_id} concluído",
+        ],
         cwd=REPO, capture_output=True,
     )
 
