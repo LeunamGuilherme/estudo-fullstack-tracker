@@ -1,9 +1,16 @@
 # GABARITO — Registro de estudos (evoluir código limpo)
 #
-# Sessao          -> dados de uma sessão (inalterada)
-# Estatisticas    -> NOVA: cálculos (média, tema top, total)
-# RepositorioJson -> arquivo (ganhou salvar_resumo)
-# Relatorio       -> só imprime (recebe os números prontos)
+# Aqui a decisão é mais fina — olha onde cada feature nova foi parar:
+#
+#   - Estatisticas (NOVA) -> os CÁLCULOS: média, total, tema top.
+#     Poderia ter ido pra dentro do Relatorio? Poderia — mas aí
+#     ela calcularia E exibiria. Classe separada = lógica testável
+#     sem imprimir nada.
+#   - RepositorioJson ganhou salvar_resumo() -> resumo.txt é
+#     ARQUIVO, então mora na classe que já cuida de arquivo.
+#     Se fosse pro Relatorio, ela passaria a tocar em disco.
+#   - Relatorio mudou a assinatura: recebe (sessoes, stats).
+#     Ela continua fazendo uma coisa só: formatar e imprimir.
 
 import json
 from pathlib import Path
@@ -16,6 +23,8 @@ class Sessao:
 
 
 class Estatisticas:
+    # nova — responde "qual a média? qual o tema campeão?"
+    # sem saber nada de tela nem arquivo
     def __init__(self, sessoes):
         self.sessoes = sessoes
 
@@ -48,10 +57,13 @@ class RepositorioJson:
             json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def salvar_resumo(self, texto):
+        # feature nova — mas continua sendo "escrever arquivo",
+        # que já é o papel desta classe
         Path("resumo.txt").write_text(texto, encoding="utf-8")
 
 
 class Relatorio:
+    # continua uma coisa só: recebe tudo pronto e imprime
     def imprimir(self, sessoes, stats):
         print(f"Sessões: {len(sessoes)}")
         print(f"Total: {stats.total()} min")
@@ -67,4 +79,5 @@ if __name__ == "__main__":
     repo.salvar(sessoes)
     stats = Estatisticas(sessoes)
     Relatorio().imprimir(sessoes, stats)
+    # quem escreve o resumo é o repositório — a tela nem fica sabendo
     repo.salvar_resumo(f"Total: {stats.total()} min")

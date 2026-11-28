@@ -1,8 +1,12 @@
 # GABARITO — Agenda de contatos
 #
-# Agenda        -> só os dados dos contatos
-# AgendaArquivo -> só salva/carrega do JSON
-# TelaAgenda    -> só imprime
+# A god class misturava dados + arquivo + tela. Divisão:
+#   - Agenda        -> DADOS: a lista de contatos e a validação.
+#                      Repare que adicionar() retorna True/False
+#                      em vez de printar o erro — quem chama decide.
+#   - AgendaArquivo -> PERSISTÊNCIA: salvar/carregar JSON.
+#                      Não conhece "contato", só listas/dicts.
+#   - TelaAgenda    -> APRESENTAÇÃO: recebe a lista e imprime.
 
 import json
 
@@ -13,12 +17,13 @@ class Agenda:
 
     def adicionar(self, nome, fone):
         if not nome:
-            return False
+            return False  # valida sem imprimir
         self.contatos.append({"nome": nome, "fone": fone})
         return True
 
 
 class AgendaArquivo:
+    # única classe que sabe o que é "arquivo"
     def __init__(self, arquivo):
         self.arquivo = arquivo
 
@@ -31,10 +36,12 @@ class AgendaArquivo:
             with open(self.arquivo, encoding="utf-8") as f:
                 return json.load(f)
         except FileNotFoundError:
+            # arquivo ainda não existe = agenda vazia, não erro
             return []
 
 
 class TelaAgenda:
+    # única classe que sabe o que é "print"
     def imprimir(self, contatos):
         print("=== AGENDA ===")
         for c in contatos:

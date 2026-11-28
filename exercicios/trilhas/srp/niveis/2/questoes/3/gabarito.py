@@ -1,8 +1,13 @@
 # GABARITO — Biblioteca pessoal
 #
-# Biblioteca        -> só os dados dos livros
-# BibliotecaArquivo -> só salva/carrega do JSON
-# Relatorio         -> só imprime
+# A god class misturava dados + arquivo + tela. Divisão:
+#   - Biblioteca        -> DADOS: lista de livros, validação e
+#                          o cálculo do total de páginas.
+#   - BibliotecaArquivo -> PERSISTÊNCIA: salvar/carregar JSON.
+#   - Relatorio         -> APRESENTAÇÃO: lista + total formatados.
+#
+# Repare: total_paginas() ficou na Biblioteca (é regra de
+# negócio sobre os dados) e não no Relatorio — a tela só exibe.
 
 import json
 
@@ -13,7 +18,7 @@ class Biblioteca:
 
     def adicionar(self, titulo, autor, paginas):
         if paginas <= 0:
-            return False
+            return False  # valida sem imprimir
         self.livros.append({
             "titulo": titulo, "autor": autor, "paginas": paginas,
         })
@@ -24,6 +29,7 @@ class Biblioteca:
 
 
 class BibliotecaArquivo:
+    # única classe que toca em arquivo
     def __init__(self, arquivo):
         self.arquivo = arquivo
 
@@ -40,6 +46,7 @@ class BibliotecaArquivo:
 
 
 class Relatorio:
+    # única classe que toca em print
     def imprimir(self, biblioteca):
         print("=== BIBLIOTECA ===")
         for l in biblioteca.livros:

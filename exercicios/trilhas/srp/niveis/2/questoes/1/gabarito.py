@@ -1,8 +1,15 @@
 # GABARITO — Sistema de estudos
 #
-# Estudos        -> só os dados das sessões e a validação
-# EstudosArquivo -> só salva/carrega do JSON
-# Relatorio      -> só imprime
+# A god class fazia 4 coisas. Aqui cada uma virou um lar:
+#   - Estudos        -> DADOS + validação: guarda as sessões,
+#                       valida minutos, calcula o total.
+#                       Repare: NÃO tem arquivo nem print.
+#   - EstudosArquivo -> PERSISTÊNCIA: salvar/carregar JSON.
+#                       Não sabe imprimir, não valida nada.
+#   - Relatorio      -> APRESENTAÇÃO: recebe o Estudos e mostra.
+#
+# Detalhe: a validação retorna True/False em vez de printar —
+# quem chama decide como reagir (imprimir? lançar erro?).
 
 import json
 from pathlib import Path
@@ -14,7 +21,7 @@ class Estudos:
 
     def adicionar(self, tema, minutos):
         if minutos <= 0:
-            return False
+            return False  # valida SEM imprimir — deixa o chamador decidir
         self.sessoes.append({"tema": tema, "minutos": minutos})
         return True
 
@@ -23,6 +30,7 @@ class Estudos:
 
 
 class EstudosArquivo:
+    # esta classe é a ÚNICA que conhece "arquivo" no sistema
     def __init__(self, arquivo):
         self.arquivo = arquivo
 
@@ -39,6 +47,7 @@ class EstudosArquivo:
 
 
 class Relatorio:
+    # e esta é a ÚNICA que conhece "print"
     def imprimir(self, estudos):
         total = estudos.total()
         print("===== RELATÓRIO =====")
@@ -49,6 +58,7 @@ class Relatorio:
 
 
 if __name__ == "__main__":
+    # a demo "orquestra" as classes: cria dados, salva, imprime
     estudos = Estudos()
     estudos.adicionar("POO", 45)
     estudos.adicionar("SOLID", 30)

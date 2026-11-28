@@ -1,8 +1,13 @@
 # GABARITO — Controle financeiro
 #
-# Financas        -> só os dados das transações
-# FinancasArquivo -> só salva/carrega do JSON
-# Extrato         -> só imprime
+# A god class misturava dados + arquivo + tela. Divisão:
+#   - Financas        -> DADOS: transações e o saldo.
+#   - FinancasArquivo -> PERSISTÊNCIA: salvar/carregar JSON.
+#   - Extrato         -> APRESENTAÇÃO: lista formatada + saldo.
+#
+# Detalhe: o Extrato chama financas.saldo() — a tela CONSULTA o
+# dado, mas não calcula nada por conta própria. O cálculo mora
+# na classe dos dados.
 
 import json
 
@@ -13,7 +18,7 @@ class Financas:
 
     def registrar(self, descricao, valor):
         if valor == 0:
-            return False
+            return False  # valida sem imprimir
         self.transacoes.append({"descricao": descricao, "valor": valor})
         return True
 
@@ -22,6 +27,7 @@ class Financas:
 
 
 class FinancasArquivo:
+    # única classe que toca em arquivo
     def __init__(self, arquivo):
         self.arquivo = arquivo
 
@@ -38,6 +44,7 @@ class FinancasArquivo:
 
 
 class Extrato:
+    # única classe que toca em print
     def imprimir(self, financas):
         print("=== EXTRATO ===")
         for t in financas.transacoes:

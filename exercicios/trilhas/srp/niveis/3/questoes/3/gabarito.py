@@ -1,9 +1,14 @@
 # GABARITO — Biblioteca limpa (evoluir código limpo)
 #
-# Livro              -> dados de um livro (inalterada)
-# Biblioteca         -> NOVA: lógica (total, média de páginas)
-# BibliotecaArquivo  -> arquivo (ganhou salvar_resumo)
-# Relatorio          -> só imprime (recebe os números prontos)
+# Onde cada feature nova foi parar:
+#
+#   - Biblioteca (NOVA) -> a LÓGICA: total e média de páginas.
+#     A média poderia ser calculada dentro do Relatorio — mas aí
+#     ela teria regra de negócio E formatação juntas.
+#   - BibliotecaArquivo ganhou salvar_resumo() -> resumo.txt é
+#     arquivo, papel que já era dela.
+#   - Relatorio mudou a assinatura: recebe (livros, bib) e só
+#     imprime os valores prontos.
 
 import json
 from pathlib import Path
@@ -17,6 +22,8 @@ class Livro:
 
 
 class Biblioteca:
+    # nova — os cálculos sobre o acervo: total e média.
+    # nenhum print, nenhum arquivo
     def __init__(self, livros):
         self.livros = livros
 
@@ -49,10 +56,12 @@ class BibliotecaArquivo:
             json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def salvar_resumo(self, texto):
+        # feature nova — papel antigo: escrever arquivo
         Path("resumo.txt").write_text(texto, encoding="utf-8")
 
 
 class Relatorio:
+    # continua só apresentação — recebe os números prontos
     def imprimir(self, livros, bib):
         print("=== BIBLIOTECA ===")
         for l in livros:

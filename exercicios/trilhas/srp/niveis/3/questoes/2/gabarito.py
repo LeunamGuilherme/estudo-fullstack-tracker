@@ -1,9 +1,15 @@
 # GABARITO — Agenda limpa (evoluir código limpo)
 #
-# Contato       -> dados de um contato (inalterada)
-# Agenda        -> NOVA: lógica (contar, ordenar alfabeticamente)
-# AgendaArquivo -> arquivo (ganhou salvar_resumo)
-# TelaAgenda    -> só imprime (recebe os dados prontos)
+# Onde cada feature nova foi parar:
+#
+#   - Agenda (NOVA) -> a LÓGICA: contar e ordenar os contatos.
+#     Ordenar dentro da TelaAgenda pareceria natural, mas aí ela
+#     processaria E exibiria — dois papéis. Com a Agenda, a tela
+#     só recebe a lista já ordenada.
+#   - AgendaArquivo ganhou salvar_resumo() -> resumo.txt é
+#     arquivo, mora na classe de arquivo.
+#   - TelaAgenda mudou a assinatura: recebe (contatos, contagem).
+#     Continua só formatando e imprimindo.
 
 import json
 from pathlib import Path
@@ -16,6 +22,8 @@ class Contato:
 
 
 class Agenda:
+    # nova — a "regra" da agenda: quantos são, em que ordem vêm.
+    # repara: nenhum print aqui dentro
     def __init__(self, contatos):
         self.contatos = contatos
 
@@ -42,10 +50,12 @@ class AgendaArquivo:
             json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def salvar_resumo(self, texto):
+        # feature nova — papel antigo: mexer em arquivo
         Path("resumo.txt").write_text(texto, encoding="utf-8")
 
 
 class TelaAgenda:
+    # continua só apresentação — recebe a lista pronta e a contagem
     def imprimir(self, contatos, contagem):
         print("=== AGENDA ===")
         for c in contatos:
@@ -63,5 +73,6 @@ if __name__ == "__main__":
     ]
     arq.salvar(contatos)
     agenda = Agenda(contatos)
+    # a tela recebe a lista JÁ ordenada — ela não decide ordem
     TelaAgenda().imprimir(agenda.ordenados(), agenda.contagem())
     arq.salvar_resumo(f"{agenda.contagem()} contatos")
