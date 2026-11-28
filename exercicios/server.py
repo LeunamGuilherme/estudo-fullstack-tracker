@@ -15,6 +15,10 @@ NIVEIS_DIR = BASE / "niveis"
 PROGRESSO = BASE / "progresso.json"
 PORT = 8000
 
+# Preferência do usuário: todos os níveis ficam acessíveis desde o início,
+# sem precisar passar pelo anterior. Mude pra False pra reativar o bloqueio.
+LIBERAR_TODOS = True
+
 
 def carregar_niveis() -> list[dict]:
     niveis = []
@@ -67,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
                 "id": n["id"],
                 "titulo": n["titulo"],
                 "resumo": n["resumo"],
-                "desbloqueado": n["id"] <= prog["desbloqueado"],
+                "desbloqueado": LIBERAR_TODOS or n["id"] <= prog["desbloqueado"],
                 "completo": n["id"] in prog["completos"],
             } for n in carregar_niveis()]
             self._send(json.dumps(data, ensure_ascii=False),
@@ -96,7 +100,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
 
             prog = carregar_progresso()
-            if nivel_id > prog["desbloqueado"]:
+            if not LIBERAR_TODOS and nivel_id > prog["desbloqueado"]:
                 self._send(f"Nível {nivel_id} bloqueado — complete o nível anterior.",
                            status=403)
                 return

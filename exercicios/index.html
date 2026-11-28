@@ -168,7 +168,7 @@
         + (n.completo ? " done" : "")
         + (n.id === nivel ? " active" : "");
       b.disabled = !n.desbloqueado;
-      b.title = n.desbloqueado ? n.titulo : "Bloqueado — complete o nível anterior";
+      b.title = n.titulo;
       b.onclick = () => select(n.id);
       tabs.appendChild(b);
     }
