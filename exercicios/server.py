@@ -1,4 +1,4 @@
-"""Servidor local do ambiente de exercícios.
+"""Servidor local do ambiente de exercícios (com níveis).
 
 Rode:  python exercicios/server.py
 Abra:  http://localhost:8000
@@ -11,8 +11,34 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 BASE = Path(__file__).parent
-EXERCICIO = BASE / "srp"
+NIVEIS_DIR = BASE / "niveis"
+PROGRESSO = BASE / "progresso.json"
 PORT = 8000
+
+
+def carregar_niveis() -> list[dict]:
+    niveis = []
+    for pasta in sorted(NIVEIS_DIR.iterdir(), key=lambda p: int(p.name)):
+        if not pasta.is_dir():
+            continue
+        meta = json.loads((pasta / "meta.json").read_text(encoding="utf-8"))
+        niveis.append({
+            "id": int(pasta.name),
+            "titulo": meta["titulo"],
+            "resumo": meta["resumo"],
+            "pasta": pasta,
+        })
+    return niveis
+
+
+def carregar_progresso() -> dict:
+    if PROGRESSO.exists():
+        return json.loads(PROGRESSO.read_text(encoding="utf-8"))
+    return {"desbloqueado": 1, "completos": []}
+
+
+def salvar_progresso(prog: dict) -> None:
+    PROGRESSO.write_text(json.dumps(prog, indent=2), encoding="utf-8")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -25,36 +51,83 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _pasta_nivel(self, nivel_id: str) -> Path | None:
+        pasta = NIVEIS_DIR / nivel_id
+        return pasta if pasta.is_dir() else None
+
     def do_GET(self) -> None:
         if self.path == "/":
             self._send((BASE / "index.html").read_text(encoding="utf-8"),
                        "text/html; charset=utf-8")
-        elif self.path == "/referencia":
-            self._send((EXERCICIO / "god_class.py").read_text(encoding="utf-8"))
-        elif self.path == "/solucao":
-            self._send((EXERCICIO / "solucao.py").read_text(encoding="utf-8"))
-        else:
-            self._send("não encontrado", status=404)
+            return
+
+        if self.path == "/niveis":
+            prog = carregar_progresso()
+            data = [{
+                "id": n["id"],
+                "titulo": n["titulo"],
+                "resumo": n["resumo"],
+                "desbloqueado": n["id"] <= prog["desbloqueado"],
+                "completo": n["id"] in prog["completos"],
+            } for n in carregar_niveis()]
+            self._send(json.dumps(data, ensure_ascii=False),
+                       "application/json; charset=utf-8")
+            return
+
+        parts = self.path.strip("/").split("/")
+        if len(parts) == 3 and parts[0] == "nivel" and parts[2] in ("referencia", "solucao"):
+            pasta = self._pasta_nivel(parts[1])
+            arquivo = pasta / f"{parts[2]}.py" if pasta else None
+            if arquivo and arquivo.exists():
+                self._send(arquivo.read_text(encoding="utf-8"))
+            else:
+                self._send("não encontrado", status=404)
+            return
+
+        self._send("não encontrado", status=404)
 
     def do_POST(self) -> None:
-        length = int(self.headers.get("Content-Length", 0))
-        body = json.loads(self.rfile.read(length) or b"{}")
+        parts = self.path.strip("/").split("/")
+        if len(parts) == 3 and parts[0] == "nivel" and parts[2] in ("save", "run"):
+            nivel_id = int(parts[1])
+            pasta = self._pasta_nivel(parts[1])
+            if not pasta:
+                self._send("nível não existe", status=404)
+                return
 
-        if self.path == "/save":
-            (EXERCICIO / "solucao.py").write_text(body["code"], encoding="utf-8")
-            self._send("salvo em exercicios/srp/solucao.py")
-        elif self.path == "/run":
-            (EXERCICIO / "solucao.py").write_text(body["code"], encoding="utf-8")
+            prog = carregar_progresso()
+            if nivel_id > prog["desbloqueado"]:
+                self._send(f"Nível {nivel_id} bloqueado — complete o nível anterior.",
+                           status=403)
+                return
+
+            length = int(self.headers.get("Content-Length", 0))
+            body = json.loads(self.rfile.read(length) or b"{}")
+            (pasta / "solucao.py").write_text(body["code"], encoding="utf-8")
+
+            if parts[2] == "save":
+                self._send(f"salvo em niveis/{nivel_id}/solucao.py")
+                return
+
             try:
                 result = subprocess.run(
-                    [sys.executable, str(EXERCICIO / "verificar.py")],
-                    capture_output=True, text=True, timeout=20, cwd=EXERCICIO,
+                    [sys.executable, str(pasta / "verificar.py")],
+                    capture_output=True, text=True, timeout=20, cwd=pasta,
                 )
-                self._send(result.stdout + result.stderr)
             except subprocess.TimeoutExpired:
                 self._send("tempo esgotado — seu código travou?")
-        else:
-            self._send("não encontrado", status=404)
+                return
+
+            saida = result.stdout + result.stderr
+            if "PASSOU" in saida:
+                if nivel_id not in prog["completos"]:
+                    prog["completos"].append(nivel_id)
+                prog["desbloqueado"] = max(prog["desbloqueado"], nivel_id + 1)
+                salvar_progresso(prog)
+            self._send(saida)
+            return
+
+        self._send("não encontrado", status=404)
 
     def log_message(self, *args) -> None:
         pass
