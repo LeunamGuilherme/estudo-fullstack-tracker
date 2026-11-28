@@ -11,6 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 BASE = Path(__file__).parent
+REPO = BASE.parent
 NIVEIS_DIR = BASE / "niveis"
 PROGRESSO = BASE / "progresso.json"
 PORT = 8000
@@ -43,6 +44,16 @@ def carregar_progresso() -> dict:
 
 def salvar_progresso(prog: dict) -> None:
     PROGRESSO.write_text(json.dumps(prog, indent=2), encoding="utf-8")
+
+
+def commit_solucao(pasta: Path, nivel_id: int) -> None:
+    """Guarda a solução concluída no histórico git (um commit por exercício)."""
+    rel = pasta.relative_to(REPO) / "solucao.py"
+    subprocess.run(["git", "add", str(rel)], cwd=REPO, capture_output=True)
+    subprocess.run(
+        ["git", "commit", "-m", f"Exercício nível {nivel_id} concluído"],
+        cwd=REPO, capture_output=True,
+    )
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -128,6 +139,8 @@ class Handler(BaseHTTPRequestHandler):
                     prog["completos"].append(nivel_id)
                 prog["desbloqueado"] = max(prog["desbloqueado"], nivel_id + 1)
                 salvar_progresso(prog)
+                commit_solucao(pasta, nivel_id)
+                saida += "\ncommit registrado no histórico."
             self._send(saida)
             return
 
