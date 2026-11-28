@@ -152,6 +152,53 @@
   textarea:focus { border-color: var(--accent) }
   #msg { font-size: 13px; margin-top: 8px; min-height: 18px }
   #msg.ok { color: var(--green) } #msg.err { color: #f87171 }
+
+  /* bizuário — flashcards */
+  input.f-in {
+    width: 100%; background: var(--surface); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 14px; font: inherit; font-size: 14px;
+    margin-bottom: 10px; outline: none;
+  }
+  input.f-in:focus { border-color: var(--accent) }
+  .fcards {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 14px; margin-bottom: 30px;
+  }
+  .fcard { perspective: 1200px; height: 230px; cursor: pointer }
+  .fcard .inner {
+    position: relative; width: 100%; height: 100%;
+    transition: transform .45s; transform-style: preserve-3d;
+  }
+  .fcard.flip .inner { transform: rotateY(180deg) }
+  .fface {
+    position: absolute; inset: 0; backface-visibility: hidden;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .fface.back { transform: rotateY(180deg); background: var(--surface-2); border-color: var(--accent) }
+  .fface .ft { font-size: 15px; font-weight: 600; line-height: 1.4 }
+  .fface .hint { margin-top: auto; padding-top: 10px; font-size: 11px; color: var(--muted) }
+  .fface .fb {
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.55;
+    white-space: pre-wrap; overflow: auto; flex: 1; color: #d7dce5;
+  }
+  .review-wrap { display: flex; flex-direction: column; align-items: center }
+  .fcard.big { width: 100%; max-width: 640px; height: 400px }
+  .fcard.big .fb { font-size: 13px }
+  .rev-nav {
+    display: flex; align-items: center; gap: 14px; margin-top: 18px;
+    font-family: var(--mono); font-size: 13px; color: var(--muted);
+  }
+  .rev-nav button {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    padding: 8px 16px; border-radius: 9px; cursor: pointer; font: inherit; font-size: 13px;
+    transition: border-color .15s;
+  }
+  .rev-nav button:hover { border-color: var(--accent) }
+  .topic-row { display: flex; gap: 10px; align-items: center; margin-bottom: 26px }
+  .topic-row input { flex: 1; max-width: 340px; margin-bottom: 0 }
 </style>
 </head>
 <body>
@@ -159,6 +206,7 @@
   <button class="brand" onclick="home()" title="voltar ao roadmap"><b>evolve</b><span>tracker de evolução</span></button>
   <nav class="tabs">
     <button id="tab-roadmap" class="tab active" onclick="home()">roadmap</button>
+    <button id="tab-bizu" class="tab" onclick="openBizuario()">bizuário</button>
     <button id="tab-lab" class="tab" onclick="openLab()">laboratório de código</button>
   </nav>
 </header>
@@ -177,6 +225,7 @@
 
   function setTab(name) {
     document.getElementById("tab-roadmap").classList.toggle("active", name === "roadmap");
+    document.getElementById("tab-bizu").classList.toggle("active", name === "bizu");
     document.getElementById("tab-lab").classList.toggle("active", name === "lab");
     stats.style.display = name === "roadmap" ? "" : "none";
     main.classList.toggle("wide", name === "lab");
@@ -185,6 +234,136 @@
   window.openLab = function() {
     setTab("lab");
     view.innerHTML = '<iframe class="lab-frame" src="/lab" title="laboratório de código"></iframe>';
+  };
+
+  // ---------- bizuário (flashcards) ----------
+  let rev = { list: [], i: 0, flipped: false };
+
+  window.openBizuario = async function() {
+    setTab("bizu");
+    const topicos = await (await fetch("/api/bizus")).json();
+    view.innerHTML = `
+      <div class="detail">
+        <h2>bizuário</h2>
+        <div class="sub"><span>seus flashcards de estudo — escolhe um tema e vira as cartas</span></div>
+        <div class="topic-row">
+          <input class="f-in" id="ntopic" placeholder="novo tema (ex.: comandos sql, git...)">
+          <button class="act" onclick="novoTopico()">criar tema</button>
+        </div>
+        <div class="cards">
+          ${topicos.length ? topicos.map(t => `
+            <div class="card" onclick="openTopico('${t.id}')">
+              <div class="t">${esc(t.nome)}</div>
+              <div class="row"><span class="n">${t.total} bizu${t.total === 1 ? "" : "s"}</span></div>
+            </div>`).join("")
+            : '<div class="empty">nenhum tema ainda — cria o primeiro aí em cima</div>'}
+        </div>
+      </div>`;
+  };
+
+  const fcard = (b, big = "") => `
+    <div class="fcard ${big}" onclick="this.classList.toggle('flip')">
+      <div class="inner">
+        <div class="fface">
+          <div class="ft">${esc(b.titulo)}</div>
+          <div class="hint">clique pra virar →</div>
+        </div>
+        <div class="fface back">
+          <div class="fb">${esc(b.conteudo)}</div>
+          <div class="hint">← clique pra voltar</div>
+        </div>
+      </div>
+    </div>`;
+
+  window.openTopico = async function(id) {
+    const t = await (await fetch(`/api/bizus/${id}`)).json();
+    view.innerHTML = `
+      <div class="detail">
+        <button class="back" onclick="openBizuario()">← todos os temas</button>
+        <h2>${esc(t.nome)}</h2>
+        <div class="sub"><span class="n">${t.bizus.length} bizu${t.bizus.length === 1 ? "" : "s"}</span></div>
+        <div class="actions">
+          <button class="act" onclick="revisar('${t.id}')" ${t.bizus.length ? "" : "disabled"}>▶ revisar um por um</button>
+        </div>
+        <div class="fcards">
+          ${t.bizus.map(b => fcard(b)).join("")}
+        </div>
+        <div class="section-t">criar flashcard</div>
+        <input class="f-in" id="nb-titulo" placeholder="título / pergunta (frente do cartão)">
+        <textarea id="nb-conteudo" placeholder="explicação, código, bizu... (verso do cartão)"></textarea>
+        <button class="act" onclick="novoBizu('${t.id}')">adicionar bizu</button>
+        <div id="msg"></div>
+      </div>`;
+  };
+
+  window.revisar = async function(id) {
+    const t = await (await fetch(`/api/bizus/${id}`)).json();
+    rev = { list: t.bizus, i: 0, flipped: false, topico: t.nome, id };
+    renderRev();
+  };
+
+  function renderRev() {
+    const b = rev.list[rev.i];
+    view.innerHTML = `
+      <div class="detail review-wrap">
+        <button class="back" style="align-self:flex-start" onclick="openTopico('${rev.id}')">← sair da revisão</button>
+        <div class="sub" style="margin-bottom:16px">${esc(rev.topico)}</div>
+        <div class="fcard big ${rev.flipped ? "flip" : ""}" onclick="revFlip()">
+          <div class="inner">
+            <div class="fface">
+              <div class="ft" style="font-size:19px">${esc(b.titulo)}</div>
+              <div class="hint">clique pra virar →</div>
+            </div>
+            <div class="fface back">
+              <div class="fb">${esc(b.conteudo)}</div>
+              <div class="hint">← clique pra voltar</div>
+            </div>
+          </div>
+        </div>
+        <div class="rev-nav">
+          <button onclick="revGo(-1)" ${rev.i === 0 ? "disabled" : ""}>←</button>
+          <span>${rev.i + 1} / ${rev.list.length}</span>
+          <button onclick="revGo(1)" ${rev.i === rev.list.length - 1 ? "disabled" : ""}>→</button>
+          <button onclick="revShuffle()">embaralhar</button>
+        </div>
+      </div>`;
+  }
+
+  window.revFlip = () => { rev.flipped = !rev.flipped; renderRev(); };
+  window.revGo = (d) => { rev.i += d; rev.flipped = false; renderRev(); };
+  window.revShuffle = () => {
+    for (let i = rev.list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [rev.list[i], rev.list[j]] = [rev.list[j], rev.list[i]];
+    }
+    rev.i = 0; rev.flipped = false; renderRev();
+  };
+
+  window.novoTopico = async function() {
+    const inp = document.getElementById("ntopic");
+    if (!inp.value.trim()) return;
+    const r = await fetch("/api/bizus", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nome: inp.value.trim() }),
+    });
+    if (r.ok) {
+      const t = await r.json();
+      openTopico(t.id);
+    }
+  };
+
+  window.novoBizu = async function(id) {
+    const titulo = document.getElementById("nb-titulo");
+    const conteudo = document.getElementById("nb-conteudo");
+    const msg = document.getElementById("msg");
+    const r = await fetch(`/api/bizus/${id}/add`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ titulo: titulo.value, conteudo: conteudo.value }),
+    });
+    if (r.ok) { openTopico(id); }
+    else { msg.className = "err"; msg.textContent = await r.text(); }
   };
 
   async function home() {

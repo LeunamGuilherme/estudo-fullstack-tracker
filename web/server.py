@@ -20,6 +20,7 @@ from tracker.storage import JsonStorage
 BASE = Path(__file__).parent
 REPO = BASE.parent
 DATA_DIR = REPO / "data"
+BIZUS = DATA_DIR / "bizus.json"
 LAB = REPO / "exercicios"
 TRILHAS_DIR = LAB / "trilhas"
 PROGRESSO = LAB / "progresso.json"
@@ -101,6 +102,31 @@ def api_topic(topic_id: int) -> dict | None:
             vars(e) for e in storage.load_journal() if e.topic == topic.title
         ],
     }
+
+
+# ---------- Bizuário (flashcards) ----------
+
+def carregar_bizus() -> dict:
+    if BIZUS.exists():
+        return json.loads(BIZUS.read_text(encoding="utf-8"))
+    return {"topicos": []}
+
+
+def salvar_bizus(data: dict) -> None:
+    BIZUS.write_text(
+        json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _topico(data: dict, topico_id: str) -> dict | None:
+    return next((t for t in data["topicos"] if t["id"] == topico_id), None)
+
+
+def _slug(texto: str) -> str:
+    import unicodedata
+    import re
+    t = unicodedata.normalize("NFKD", texto)
+    t = t.encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
 
 
 # ---------- Laboratório de Código (exercícios) ----------
@@ -289,7 +315,20 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         # ---------- Tracker ----------
-        if self.path == "/api/roadmap":
+        if self.path == "/api/bizus":
+            data = carregar_bizus()
+            self._json([
+                {"id": t["id"], "nome": t["nome"], "total": len(t["bizus"])}
+                for t in data["topicos"]
+            ])
+        elif self.path.startswith("/api/bizus/"):
+            data = carregar_bizus()
+            topico = _topico(data, self.path.rsplit("/", 1)[1])
+            if topico is None:
+                self._send("tópico não encontrado", status=404)
+            else:
+                self._json(topico)
+        elif self.path == "/api/roadmap":
             self._json(api_roadmap())
         elif self.path.startswith("/api/topic/"):
             try:
@@ -360,6 +399,51 @@ class Handler(BaseHTTPRequestHandler):
                 commit_solucao(pasta, trilha["id"], nivel_id, questao_id)
                 saida += "\ncommit registrado no histórico."
             self._send(saida)
+            return
+
+        # ---------- Bizuário ----------
+        # POST /api/bizus  {nome} -> cria tópico
+        if parts == ["api", "bizus"]:
+            length = int(self.headers.get("Content-Length", 0))
+            body = json.loads(self.rfile.read(length) or b"{}")
+            nome = (body.get("nome") or "").strip()
+            if not nome:
+                self._send("nome vazio", status=400)
+                return
+            data = carregar_bizus()
+            tid = _slug(nome)
+            if _topico(data, tid):
+                self._send("tópico já existe", status=400)
+                return
+            novo = {"id": tid, "nome": nome, "bizus": []}
+            data["topicos"].append(novo)
+            salvar_bizus(data)
+            self._json(novo)
+            return
+
+        # POST /api/bizus/<id>/add  {titulo, conteudo} -> novo bizu
+        if len(parts) == 4 and parts[0] == "api" and parts[1] == "bizus" \
+                and parts[3] == "add":
+            data = carregar_bizus()
+            topico = _topico(data, parts[2])
+            if topico is None:
+                self._send("tópico não encontrado", status=404)
+                return
+            length = int(self.headers.get("Content-Length", 0))
+            body = json.loads(self.rfile.read(length) or b"{}")
+            titulo = (body.get("titulo") or "").strip()
+            conteudo = (body.get("conteudo") or "").strip()
+            if not titulo or not conteudo:
+                self._send("título e conteúdo são obrigatórios", status=400)
+                return
+            bizu = {
+                "id": max((b["id"] for b in topico["bizus"]), default=0) + 1,
+                "titulo": titulo,
+                "conteudo": conteudo,
+            }
+            topico["bizus"].append(bizu)
+            salvar_bizus(data)
+            self._json(bizu)
             return
 
         # ---------- Tracker ----------

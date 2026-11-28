@@ -1,0 +1,75 @@
+{
+  "topicos": [
+    {
+      "id": "comandos-python",
+      "nome": "Comandos Python",
+      "bizus": [
+        {
+          "id": 1,
+          "titulo": "Contagem decrescente com range()",
+          "conteudo": "A função range(10, 0, -1) gera uma sequência em ordem decrescente.\n\nEla aceita até três argumentos:\n  range(inicio, fim, passo)\n\nO passo negativo faz a contagem descer."
+        },
+        {
+          "id": 2,
+          "titulo": "Filtragem e contagem em lista (for + if + acumulador)",
+          "conteudo": "ages = [12, 18, 25, 15, 30, 8]\ntotal_maiores = 0\n\nfor idade in ages:\n    if idade >= 18:\n        total_maiores += 1\n\nprint(\"Total de pessoas maiores de idade:\", total_maiores)\n\nVarredura de lista com laço for, filtro com if e acumulador com += 1."
+        },
+        {
+          "id": 3,
+          "titulo": ".split() e map() — leitura na mesma linha",
+          "conteudo": "Divide uma string pelos espaços e retorna uma lista de textos.\n\n# Leitura e conversão direta na mesma linha (ex.: Beecrowd)\na, b, c = map(int, input().split())\n\n# Ou desempacotando e convertendo manualmente:\nA, B, C = input().split()\nB = int(B)\nC = float(C)"
+        },
+        {
+          "id": 4,
+          "titulo": "Empacotamento de argumentos (*args)",
+          "conteudo": "def somar_lista(*numeros):\n    resultado = 0\n    for numero in numeros:\n        resultado += numero\n    return resultado\n\nsoma_da_lista = somar_lista(1, 2, 3)\nprint(f\"O resultado é {soma_da_lista}\")\n\nO asterisco * agrupa uma quantidade variável de argumentos em uma tupla."
+        },
+        {
+          "id": 5,
+          "titulo": "Parâmetros e argumentos em funções",
+          "conteudo": "Valor padrão: def greet(name=\"Guest\") — usa o padrão se o argumento for omitido.\n\nArgumentos nomeados: show_profile(age=25, name=\"Carlos\") — passa fora de ordem indicando o nome.\n\nParâmetros especiais (/ e *): antes de / é só posicional; depois de * é só por nome.\n\ndef configure(positional_only, /, flexible, *, keyword_only):\n    pass\n\nconfigure(10, flexible=20, keyword_only=30)"
+        },
+        {
+          "id": 6,
+          "titulo": "Busca do maior valor",
+          "conteudo": "def maior_numero(lista_de_numeros):\n    maior_numero = lista_de_numeros[0]\n    for numero in lista_de_numeros:\n        if numero > maior_numero:\n            maior_numero = numero\n    return maior_numero\n\nlista = [4, 8, 9, 2, 5]\nprint(f\"O maior numero da lista é {maior_numero(lista)}\")\n\nUsa o primeiro elemento como referência e atualiza quando encontra um valor maior."
+        },
+        {
+          "id": 7,
+          "titulo": "Algoritmo guloso — decomposição de cédulas (Beecrowd 1018)",
+          "conteudo": "value = int(input())\nprint(value)\n\nremaining_value = value\nbanknotes = [100, 50, 20, 10, 5, 2, 1]\n\nfor note in banknotes:\n    quantity = remaining_value // note\n    remaining_value %= note\n    print(f\"{quantity} nota(s) de R$ {note},00\")\n\nA divisão inteira (//) calcula a quantidade de notas e o módulo (%=) atualiza a sobra."
+        },
+        {
+          "id": 8,
+          "titulo": "Precisão decimal em centavos (Beecrowd 1021)",
+          "conteudo": "value = float(input())\ncents = int(round(value * 100))\n\nConverter para centavos evita erros de arredondamento típicos de ponto flutuante (float)."
+        },
+        {
+          "id": 9,
+          "titulo": "Operações e métodos principais de lista",
+          "conteudo": "len()    -> tamanho/quantidade de itens\nappend() -> adiciona um elemento ao final\ninsert() -> insere em um índice específico\npop()    -> remove e retorna o item de um índice (ou do final)\nremove() -> busca e remove a primeira ocorrência de um valor\nindex()  -> retorna o índice do valor informado"
+        },
+        {
+          "id": 10,
+          "titulo": "Cadastro dinâmico com while, dicts e .append()",
+          "conteudo": "pessoas = []\nwhile True:\n    decisao = int(input(\"Digite 1 para cadastrar e 2 para sair: \"))\n    if decisao == 2:\n        break\n    nome = input(\"Digite o nome: \")\n    idade = input(\"Digite a idade: \")\n    altura = input(\"Digite a altura: \")\n    pessoa = {\"nome\": nome, \"idade\": idade, \"altura\": altura}\n    pessoas.append(pessoa)\n\nprint(pessoas)\n\nA cada iteração cria um NOVO dicionário e insere na lista via .append() — sem sobrescrever cadastros anteriores."
+        },
+        {
+          "id": 11,
+          "titulo": ".items() e atualização em dicionários",
+          "conteudo": "student = {\"name\": \"Lucas\", \"grade\": 9.0, \"attendance\": 85}\n\nfor key, value in student.items():\n    print(f\"{key}: {value}\")\n\nprices = {\"apple\": 2.0, \"banana\": 1.5, \"orange\": 3.0}\nfor item in prices:\n    prices[item] = prices[item] * 1.10\nprices[\"grape\"] = 4.0\n\n.items() percorre pares (chave, valor). Reatribuir prices[item] modifica o valor; prices[\"grape\"] = 4.0 cria chave nova."
+        },
+        {
+          "id": 12,
+          "titulo": "filter(), map() e lambda combinados",
+          "conteudo": "ages = [12, 18, 25, 15, 30, 8, 21]\n\nlong_ages = list(filter(lambda x: x >= 18, ages))\nagesfilter = list(map(lambda y: f\"Age: {y}\", long_ages))\n\nprint(agesfilter)\n\nfilter() seleciona os que atendem à condição, map() transforma cada item, list() converte os iteradores em lista."
+        },
+        {
+          "id": 13,
+          "titulo": "POO e SOLID — classes, composição, encapsulamento",
+          "conteudo": "class Produto:\n    def __init__(self, nome, preco):\n        self.nome = nome\n        self.preco = preco\n\nclass Carrinho:\n    def __init__(self):\n        self.itens = []\n    def adicionar(self, produto):\n        self.itens.append(produto)\n    def total(self):\n        return sum(item.preco for item in self.itens)\n\nPontos-chave:\n- __init__ e self prendem os atributos na instância\n- Composição (\"tem um\"): Carrinho guarda Produtos\n- Encapsulamento: atributos privados com __, leitura via @property\n- Protocol: contratos estruturais com typing.Protocol\n- SOLID: S responsabilidade única, O aberto/fechado, L Liskov, I segregação, D inversão"
+        }
+      ]
+    }
+  ]
+}
