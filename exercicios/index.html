@@ -39,6 +39,11 @@
   #save-status { font-size: 12px; color: #8b949e }
   #save-status.warn { color: #e3b341 }
 
+  button.give-up {
+    background: #21262d; border: 1px solid #e3b34166; color: #e3b341;
+  }
+  button.give-up:hover:not(:disabled) { filter: brightness(1.25) }
+
   #resumo {
     padding: 6px 16px; font-size: 12px; color: #8b949e;
     background: #0d1117; border-bottom: 1px solid #21262d;
@@ -140,6 +145,7 @@
   <nav id="tabs"></nav>
   <span id="save-status"></span>
   <button class="secondary" id="btn-enunciado">enunciado</button>
+  <button class="give-up" id="btn-gabarito">não sei</button>
   <button class="secondary" id="btn-save">Salvar (Ctrl+S)</button>
   <button id="btn-run">Rodar testes</button>
 </header>
@@ -413,6 +419,26 @@
   function closeModal() { modal.classList.remove("open"); }
 
   document.getElementById("btn-enunciado").onclick = openEnunciado;
+
+  // ---- não sei: carrega o gabarito da questão no editor ----
+  async function gabarito() {
+    if (!trilha) return;
+    if (!confirm("Isso substitui sua solução pelo gabarito. Continuar?"))
+      return;
+    const r = await fetch(
+      `/trilha/${trilha}/nivel/${nivel}/questao/${questao}/gabarito`);
+    if (!r.ok) { out.textContent = "esta questão não tem gabarito."; return; }
+    code.value = await r.text();
+    refresh();
+    await post("save");
+    dirty = false;
+    saveStatus.className = "";
+    saveStatus.textContent = "salvo";
+    out.textContent =
+      "Gabarito carregado. Estude o código com calma e rode os testes.";
+  }
+  document.getElementById("btn-gabarito").onclick = gabarito;
+
   document.getElementById("modal-close").onclick = closeModal;
   modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });

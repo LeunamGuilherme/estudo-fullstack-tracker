@@ -271,10 +271,11 @@ class Handler(BaseHTTPRequestHandler):
             } for q in questoes_do_nivel(nivel)])
             return
 
-        # /trilha/<t>/nivel/<n>/questao/<q>/referencia|solucao|enunciado
+        # /trilha/<t>/nivel/<n>/questao/<q>/referencia|solucao|enunciado|gabarito
         if (len(parts) == 7 and parts[0] == "trilha" and parts[2] == "nivel"
                 and parts[4] == "questao"
-                and parts[6] in ("referencia", "solucao", "enunciado")):
+                and parts[6] in ("referencia", "solucao", "enunciado",
+                                 "gabarito")):
             trilhas = carregar_trilhas()
             trilha = _trilha(trilhas, parts[1])
             nivel = _nivel(trilha, parts[3]) if trilha else None
