@@ -52,6 +52,8 @@ passar. Trilhas atuais:
 - **srp** — responsabilidade única (3 níveis)
 - **leetcode** — lógica estilo LeetCode: FizzBuzz, Two Sum,
   parênteses válidos (3 níveis)
+- **backend** — API com Flask: primeira API, CRUD de tarefas,
+  login com JWT (3 níveis) — dependências: `pip install flask pyjwt`
 
 ## Evolução planejada
 
