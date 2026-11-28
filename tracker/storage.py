@@ -49,6 +49,7 @@ class JsonStorage(Storage):
                 phase=t["phase"],
                 lessons_done=t.get("lessons_done", 0),
                 lessons_total=t.get("lessons_total", 0),
+                lesson_dates=t.get("lesson_dates", []),
             )
             for t in raw["topics"]
         ]
@@ -63,6 +64,7 @@ class JsonStorage(Storage):
                     "phase": t.phase,
                     "lessons_done": t.lessons_done,
                     "lessons_total": t.lessons_total,
+                    "lesson_dates": t.lesson_dates,
                 }
                 for t in roadmap.topics
             ]

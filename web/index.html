@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>evolve — tracker</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body {
+    font-family: ui-monospace, Consolas, "Courier New", monospace;
+    background: #0d1117; color: #e6edf3; min-height: 100vh;
+  }
+  header {
+    padding: 14px 20px; border-bottom: 1px solid #30363d;
+    background: #161b22; display: flex; align-items: center; gap: 16px;
+  }
+  header h1 { font-size: 18px; font-weight: 700; color: #d2a8ff }
+  header h1 span { color: #8b949e; font-weight: 400; font-size: 13px }
+  #stats {
+    padding: 14px 20px; border-bottom: 1px solid #21262d;
+    display: flex; gap: 24px; flex-wrap: wrap; font-size: 13px; color: #8b949e;
+  }
+  #stats b { color: #e6edf3 }
+  .bar {
+    display: inline-block; width: 180px; height: 8px; border-radius: 4px;
+    background: #21262d; vertical-align: middle; overflow: hidden;
+  }
+  .bar i { display: block; height: 100%; background: #238636 }
+
+  main { max-width: 960px; margin: 0 auto; padding: 20px }
+  .phase h2 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: .05em;
+    color: #79c0ff; margin: 22px 0 10px;
+  }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px }
+  .card {
+    background: #161b22; border: 1px solid #30363d; border-radius: 8px;
+    padding: 12px 14px; cursor: pointer; transition: border-color .15s;
+  }
+  .card:hover { border-color: #1f6feb }
+  .card .t { font-size: 14px; margin-bottom: 8px }
+  .card .m { font-size: 12px; color: #8b949e; display: flex; justify-content: space-between }
+
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 700 }
+  .b-pendente { background: #21262d; color: #8b949e }
+  .b-em_andamento { background: #9e6a0326; color: #e3b341 }
+  .b-concluido { background: #23863633; color: #7ee787 }
+
+  .back {
+    background: none; border: 0; color: #79c0ff; cursor: pointer;
+    font: inherit; font-size: 13px; padding: 0; margin-bottom: 14px;
+  }
+  .detail h2 { font-size: 20px; margin-bottom: 4px }
+  .detail .sub { color: #8b949e; font-size: 13px; margin-bottom: 18px }
+  .actions { display: flex; gap: 10px; margin-bottom: 22px }
+  button.act {
+    background: #238636; border: 0; color: #fff; padding: 8px 16px;
+    border-radius: 6px; cursor: pointer; font: inherit; font-size: 13px;
+  }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px }
+  @media (max-width: 720px) { .cols { grid-template-columns: 1fr } }
+  .col h3 {
+    font-size: 12px; text-transform: uppercase; color: #8b949e;
+    letter-spacing: .05em; margin-bottom: 10px;
+  }
+  .item {
+    background: #161b22; border: 1px solid #30363d; border-radius: 6px;
+    padding: 10px 12px; margin-bottom: 8px; font-size: 13px;
+  }
+  .item .d { color: #79c0ff; font-size: 11px; margin-bottom: 4px }
+  .empty { color: #484f58; font-size: 13px; font-style: italic }
+  textarea {
+    width: 100%; background: #0d1117; color: #e6edf3; border: 1px solid #30363d;
+    border-radius: 6px; padding: 10px; font: inherit; font-size: 13px;
+    resize: vertical; min-height: 64px; margin-bottom: 8px; outline: none;
+  }
+  textarea:focus { border-color: #1f6feb }
+  #msg { font-size: 13px; margin-top: 6px; min-height: 18px }
+  #msg.ok { color: #7ee787 } #msg.err { color: #ff7b72 }
+</style>
+</head>
+<body>
+<header>
+  <h1>evolve <span>tracker de evolução</span></h1>
+</header>
+<div id="stats"></div>
+<main id="view"></main>
+
+<script>
+  const view = document.getElementById("view");
+  const stats = document.getElementById("stats");
+  const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const LABEL = { pendente: "pendente", em_andamento: "em andamento", concluido: "concluído" };
+  const hm = m => `${Math.floor(m/60)}h${String(m%60).padStart(2,"0")}`;
+
+  async function home() {
+    const data = await (await fetch("/api/roadmap")).json();
+    const s = data.stats;
+    stats.innerHTML = `
+      <span>progresso <span class="bar"><i style="width:${Math.round(s.progress*100)}%"></i></span>
+        <b>${Math.round(s.progress*100)}%</b> (${s.lessons_done}/${s.lessons_total} lições)</span>
+      <span>módulos <b>${s.modules_done}/${s.modules_total}</b></span>
+      <span>estudo <b>${hm(s.total_minutes)}</b> total · <b>${hm(s.week_minutes)}</b> na semana · ${s.sessions} sessões</span>`;
+
+    view.innerHTML = data.phases.map(p => `
+      <section class="phase">
+        <h2>${esc(p.name)}</h2>
+        <div class="cards">${p.topics.map(t => `
+          <div class="card" onclick="openTopic(${t.id})">
+            <div class="t">${esc(t.title)}</div>
+            <div class="m">
+              <span>${t.lessons_done}/${t.lessons_total} lições</span>
+              <span class="badge b-${t.status}">${LABEL[t.status]}</span>
+            </div>
+          </div>`).join("")}
+        </div>
+      </section>`).join("");
+  }
+
+  window.openTopic = async function(id) {
+    const t = await (await fetch(`/api/topic/${id}`)).json();
+    stats.innerHTML = "";
+    view.innerHTML = `
+      <div class="detail">
+        <button class="back" onclick="home()">← voltar ao roadmap</button>
+        <h2>${esc(t.title)}</h2>
+        <div class="sub">${esc(t.phase)} ·
+          <span class="badge b-${t.status}">${LABEL[t.status]}</span> ·
+          ${t.lessons_done}/${t.lessons_total} lições</div>
+        <div class="actions">
+          <button class="act" onclick="tick(${t.id})">+1 lição concluída</button>
+        </div>
+        <div class="cols">
+          <div class="col">
+            <h3>Sessões de estudo</h3>
+            ${t.sessions.length ? t.sessions.map(s => `
+              <div class="item"><div class="d">${esc(s.date)} · ${s.minutes} min</div>
+                ${esc(s.note || "")}</div>`).join("")
+              : '<div class="empty">nenhuma sessão registrada — use python main.py log</div>'}
+            <h3 style="margin-top:18px">Datas das lições</h3>
+            ${t.lesson_dates.length ? t.lesson_dates.map((d,i) => `
+              <div class="item"><div class="d">${esc(d)}</div>lição ${i+1} concluída</div>`).join("")
+              : '<div class="empty">sem datas registradas ainda</div>'}
+          </div>
+          <div class="col">
+            <h3>Anotações</h3>
+            ${t.notes.length ? t.notes.map(n => `
+              <div class="item"><div class="d">${esc(n.date)}</div>${esc(n.text)}</div>`).join("")
+              : '<div class="empty">nenhuma anotação ainda</div>'}
+            <textarea id="note" placeholder="o que você aprendeu hoje nesse módulo?"></textarea>
+            <button class="act" onclick="addNote(${t.id})">salvar anotação</button>
+            <div id="msg"></div>
+          </div>
+        </div>
+      </div>`;
+  };
+
+  window.home = home;
+  window.tick = async function(id) {
+    await fetch(`/api/topic/${id}/tick`, { method: "POST" });
+    openTopic(id);
+  };
+  window.addNote = async function(id) {
+    const note = document.getElementById("note");
+    const msg = document.getElementById("msg");
+    const r = await fetch(`/api/topic/${id}/note`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: note.value }),
+    });
+    if (r.ok) { openTopic(id); }
+    else { msg.className = "err"; msg.textContent = await r.text(); }
+  };
+
+  home();
+</script>
+</body>
+</html>

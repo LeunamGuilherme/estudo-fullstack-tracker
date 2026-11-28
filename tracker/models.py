@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import date
 from enum import Enum
 
 
@@ -23,6 +24,7 @@ class Topic:
     phase: str
     lessons_done: int = 0
     lessons_total: int = 0
+    lesson_dates: list[str] = field(default_factory=list)
 
     @property
     def status(self) -> Status:
@@ -32,15 +34,25 @@ class Topic:
             return Status.CONCLUIDO
         return Status.EM_ANDAMENTO
 
+    def _add_lesson(self) -> None:
+        self.lessons_done += 1
+        self.lesson_dates.append(date.today().isoformat())
+
     def tick(self) -> None:
-        self.lessons_done = min(self.lessons_done + 1, max(self.lessons_total, 1))
+        if self.lessons_done < max(self.lessons_total, 1):
+            self._add_lesson()
 
     def complete(self) -> None:
         self.lessons_total = max(self.lessons_total, 1)
-        self.lessons_done = self.lessons_total
+        while self.lessons_done < self.lessons_total:
+            self._add_lesson()
 
     def set_progress(self, lessons_done: int) -> None:
-        self.lessons_done = max(0, min(lessons_done, self.lessons_total))
+        target = max(0, min(lessons_done, self.lessons_total))
+        while self.lessons_done < target:
+            self._add_lesson()
+        self.lessons_done = target
+        del self.lesson_dates[target:]
 
 
 @dataclass
@@ -55,6 +67,7 @@ class StudySession:
 class JournalEntry:
     date: str
     text: str
+    topic: str | None = None
 
 
 @dataclass

@@ -29,9 +29,29 @@ data/
 main.py
 ```
 
+## Dashboard web
+
+```bash
+python web/server.py   # http://localhost:8001
+```
+
+Página inicial com todas as fases do roadmap. Clicando num módulo
+abre a página dele: sessões, datas das lições e anotações (dá pra
+concluir lição e salvar anotação por lá também).
+
+## Exercícios
+
+```bash
+python exercicios/server.py   # http://localhost:8000
+```
+
+Ambiente com níveis progressivos (SRP): referência à esquerda,
+sua solução à direita, verificador automático + commit ao passar.
+
 ## Evolução planejada
 
-- [x] **Fase 1 — POO + CLI** (agora)
+- [x] **Fase 1 — POO + CLI**
+- [x] **Dashboard web básico** (stdlib)
 - [ ] **Fase 2 — Banco:** criar `SqliteStorage(Storage)` e trocar no `cli.py`
 - [ ] **Fase 3 — API:** FastAPI expondo roadmap/sessões
-- [ ] **Fase 4 — Front:** dashboard visual da evolução
+- [ ] **Fase 4 — Front:** dashboard visual completo
