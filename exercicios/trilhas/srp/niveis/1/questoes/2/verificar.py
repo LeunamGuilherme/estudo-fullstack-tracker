@@ -1,4 +1,4 @@
-"""Verifica o nível 1: estado e impressão não podem morar na mesma classe."""
+"""Verifica: estado e impressão não podem morar na mesma classe."""
 
 import ast
 import subprocess
@@ -56,8 +56,8 @@ def main() -> None:
 
     if result.returncode != 0:
         falhas.append(f"o arquivo falhou ao executar:\n{result.stderr.strip()}")
-    elif "2h00" not in result.stdout:
-        falhas.append("a demo precisa imprimir o resumo contendo '2h00'")
+    elif "8.2" not in result.stdout:
+        falhas.append("a demo precisa imprimir o boletim contendo a média '8.2'")
 
     print()
     if falhas:
@@ -65,8 +65,7 @@ def main() -> None:
         for f in falhas:
             print(f"  - {f}")
     else:
-        print("PASSOU! Lógica e impressão separadas.")
-        print("Nível 2 desbloqueado — recarregue a página.")
+        print("PASSOU! Boletim separado: dados de um lado, impressão do outro.")
 
 
 if __name__ == "__main__":

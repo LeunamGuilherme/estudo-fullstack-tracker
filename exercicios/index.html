@@ -44,6 +44,22 @@
     background: #0d1117; border-bottom: 1px solid #21262d;
   }
 
+  /* barra de questões do nível */
+  #qbar {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    padding: 8px 16px; background: #161b22;
+    border-bottom: 1px solid #30363d;
+  }
+  #qbar .lbl { font-size: 12px; color: #8b949e; margin-right: 4px }
+  .qtab {
+    padding: 5px 12px; border-radius: 12px; font: inherit; font-size: 12px;
+    background: #21262d; border: 1px solid #30363d; color: #8b949e;
+    cursor: pointer;
+  }
+  .qtab.active { border-color: #1f6feb; color: #79c0ff }
+  .qtab.done { border-color: #238636; color: #7ee787 }
+  .qtab.done.active { border-color: #7ee787 }
+
   main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 0 }
   .pane { display: flex; flex-direction: column; min-width: 0 }
   .pane h2 {
@@ -99,6 +115,7 @@
   <button id="btn-run">Rodar testes</button>
 </header>
 <div id="resumo"></div>
+<div id="qbar"></div>
 <main>
   <div class="pane ref">
     <h2>Referência / enunciado</h2>
@@ -125,6 +142,7 @@
 
   let trilha = null;
   let nivel = 1;
+  let questao = 1;
   let dirty = false;
   let saveTimer = null;
   const saveStatus = document.getElementById("save-status");
@@ -189,7 +207,7 @@
   function beaconSave() {
     if (!dirty || !trilha) return;
     navigator.sendBeacon(
-      `/trilha/${trilha}/nivel/${nivel}/save`,
+      `/trilha/${trilha}/nivel/${nivel}/questao/${questao}/save`,
       new Blob([JSON.stringify({ code: code.value })],
                { type: "application/json" }));
   }
@@ -235,7 +253,7 @@
         + (n.completo ? " done" : "")
         + (n.id === nivel ? " active" : "");
       b.disabled = !n.desbloqueado;
-      b.title = n.titulo;
+      b.title = `${n.titulo} — ${n.feitas}/${n.total} questões`;
       b.onclick = () => selectNivel(n.id);
       tabs.appendChild(b);
     }
@@ -246,21 +264,48 @@
     }
   }
 
+  async function loadQuestoes() {
+    const qbar = document.getElementById("qbar");
+    const questoes = await (
+      await fetch(`/trilha/${trilha}/nivel/${nivel}/questoes`)).json();
+    qbar.innerHTML = '<span class="lbl">questões:</span>';
+    for (const q of questoes) {
+      const b = document.createElement("button");
+      b.textContent = q.id;
+      b.className = "qtab"
+        + (q.completo ? " done" : "")
+        + (q.id === questao ? " active" : "");
+      b.title = q.titulo;
+      b.onclick = () => selectQuestao(q.id);
+      qbar.appendChild(b);
+    }
+    const atual = questoes.find(q => q.id === questao);
+    if (atual) {
+      const span = document.createElement("span");
+      span.className = "lbl";
+      span.textContent = `— ${atual.titulo}`;
+      qbar.appendChild(span);
+    }
+    return questoes;
+  }
+
   function loadFiles() {
-    fetch(`/trilha/${trilha}/nivel/${nivel}/referencia`).then(r => r.text())
-      .then(t => ref.innerHTML = highlight(t));
-    fetch(`/trilha/${trilha}/nivel/${nivel}/solucao`).then(r => r.text())
-      .then(t => { code.value = t; refresh(); });
+    fetch(`/trilha/${trilha}/nivel/${nivel}/questao/${questao}/referencia`)
+      .then(r => r.text()).then(t => ref.innerHTML = highlight(t));
+    fetch(`/trilha/${trilha}/nivel/${nivel}/questao/${questao}/solucao`)
+      .then(r => r.text()).then(t => { code.value = t; refresh(); });
   }
 
   async function selectTrilha(id) {
     await flushSave();
     trilha = id;
     nivel = 1;
+    questao = 1;
     dirty = false;
     saveStatus.textContent = "";
     loadTrilhas();
     loadNiveis();
+    loadQuestoes();
     loadFiles();
     out.textContent = `Trilha "${id}" — nível 1 carregado.`;
   }
@@ -268,19 +313,32 @@
   async function selectNivel(id) {
     await flushSave();
     nivel = id;
+    questao = 1;
     dirty = false;
     saveStatus.textContent = "";
     out.textContent = `Nível ${id} carregado.`;
     loadNiveis();
+    loadQuestoes();
     loadFiles();
   }
 
+  async function selectQuestao(id) {
+    await flushSave();
+    questao = id;
+    dirty = false;
+    saveStatus.textContent = "";
+    loadQuestoes();
+    loadFiles();
+    out.textContent = `Questão ${id} carregada.`;
+  }
+
   async function post(acao) {
-    const r = await fetch(`/trilha/${trilha}/nivel/${nivel}/${acao}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: code.value }),
-    });
+    const r = await fetch(
+      `/trilha/${trilha}/nivel/${nivel}/questao/${questao}/${acao}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: code.value }),
+      });
     return r.text();
   }
   async function save() {
@@ -296,7 +354,7 @@
     saveStatus.className = "";
     saveStatus.textContent = "salvo";
     out.innerHTML = colorize(t);
-    if (t.includes("PASSOU")) loadNiveis();
+    if (t.includes("PASSOU")) { loadNiveis(); loadQuestoes(); }
   }
   document.getElementById("btn-save").onclick = save;
   document.getElementById("btn-run").onclick = run;

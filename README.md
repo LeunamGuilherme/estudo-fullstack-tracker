@@ -50,9 +50,12 @@ enunciado/referência à esquerda, solução à direita, verificador
 automático + commit ao passar. O código salva sozinho a cada
 pausa na digitação (auto-save).
 
+Cada nível tem **4 questões** — cada uma com enunciado, solução
+e verificador próprios, e cada PASSOU vira um commit.
+
 Trilha atual:
 
-- **srp** — responsabilidade única (3 níveis)
+- **srp** — responsabilidade única (3 níveis × 4 questões)
 
 ## Evolução planejada
 

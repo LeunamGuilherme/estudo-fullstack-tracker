@@ -131,6 +131,21 @@ def niveis_da_trilha(trilha: dict) -> list[dict]:
     return niveis
 
 
+def questoes_do_nivel(nivel: dict) -> list[dict]:
+    questoes_dir = nivel["pasta"] / "questoes"
+    questoes = []
+    for pasta in sorted(questoes_dir.iterdir(), key=lambda p: int(p.name)):
+        if not pasta.is_dir():
+            continue
+        meta = json.loads((pasta / "meta.json").read_text(encoding="utf-8"))
+        questoes.append({
+            "id": int(pasta.name),
+            "titulo": meta["titulo"],
+            "pasta": pasta,
+        })
+    return questoes
+
+
 def carregar_progresso() -> dict:
     if PROGRESSO.exists():
         return json.loads(PROGRESSO.read_text(encoding="utf-8"))
@@ -141,8 +156,9 @@ def salvar_progresso(prog: dict) -> None:
     PROGRESSO.write_text(json.dumps(prog, indent=2), encoding="utf-8")
 
 
-def commit_solucao(pasta: Path, trilha_id: str, nivel_id: int) -> None:
-    """Guarda a solução concluída no histórico git (um commit por exercício)."""
+def commit_solucao(pasta: Path, trilha_id: str, nivel_id: int,
+                 questao_id: int) -> None:
+    """Guarda a solução concluída no histórico git (um commit por questão)."""
     rel = pasta.relative_to(REPO) / "solucao.py"
     subprocess.run(["git", "add", str(rel)], cwd=REPO, capture_output=True)
     subprocess.run(
@@ -150,7 +166,8 @@ def commit_solucao(pasta: Path, trilha_id: str, nivel_id: int) -> None:
             "git",
             "-c", f"user.name={GIT_AUTOR_NOME}",
             "-c", f"user.email={GIT_AUTOR_EMAIL}",
-            "commit", "-m", f"Exercício {trilha_id} nível {nivel_id} concluído",
+            "commit", "-m",
+            f"Exercício {trilha_id} nível {nivel_id} questão {questao_id} concluída",
         ],
         cwd=REPO, capture_output=True,
     )
@@ -166,6 +183,14 @@ def _nivel(trilha: dict, nivel_id: str) -> dict | None:
     except ValueError:
         return None
     return next((n for n in niveis_da_trilha(trilha) if n["id"] == nid), None)
+
+
+def _questao(nivel: dict, questao_id: str) -> dict | None:
+    try:
+        qid = int(questao_id)
+    except ValueError:
+        return None
+    return next((q for q in questoes_do_nivel(nivel) if q["id"] == qid), None)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -209,22 +234,52 @@ class Handler(BaseHTTPRequestHandler):
                 self._send("trilha não encontrada", status=404)
                 return
             prog = carregar_progresso()
-            self._json([{
-                "id": n["id"],
-                "titulo": n["titulo"],
-                "resumo": n["resumo"],
-                "desbloqueado": True,
-                "completo": f"{trilha['id']}/{n['id']}" in prog["completos"],
-            } for n in niveis_da_trilha(trilha)])
+            niveis = []
+            for n in niveis_da_trilha(trilha):
+                questoes = questoes_do_nivel(n)
+                feitas = sum(
+                    1 for q in questoes
+                    if f"{trilha['id']}/{n['id']}/{q['id']}" in prog["completos"]
+                )
+                niveis.append({
+                    "id": n["id"],
+                    "titulo": n["titulo"],
+                    "resumo": n["resumo"],
+                    "desbloqueado": True,
+                    "feitas": feitas,
+                    "total": len(questoes),
+                    "completo": feitas == len(questoes) and len(questoes) > 0,
+                })
+            self._json(niveis)
             return
 
-        # /trilha/<t>/nivel/<n>/referencia|solucao
-        if (len(parts) == 5 and parts[0] == "trilha" and parts[2] == "nivel"
-                and parts[4] in ("referencia", "solucao")):
+        # /trilha/<t>/nivel/<n>/questoes
+        if len(parts) == 5 and parts[0] == "trilha" and parts[2] == "nivel" \
+                and parts[4] == "questoes":
             trilhas = carregar_trilhas()
             trilha = _trilha(trilhas, parts[1])
             nivel = _nivel(trilha, parts[3]) if trilha else None
-            arquivo = nivel["pasta"] / f"{parts[4]}.py" if nivel else None
+            if not nivel:
+                self._send("nível não encontrado", status=404)
+                return
+            prog = carregar_progresso()
+            self._json([{
+                "id": q["id"],
+                "titulo": q["titulo"],
+                "completo": f"{trilha['id']}/{nivel['id']}/{q['id']}"
+                            in prog["completos"],
+            } for q in questoes_do_nivel(nivel)])
+            return
+
+        # /trilha/<t>/nivel/<n>/questao/<q>/referencia|solucao
+        if (len(parts) == 7 and parts[0] == "trilha" and parts[2] == "nivel"
+                and parts[4] == "questao"
+                and parts[6] in ("referencia", "solucao")):
+            trilhas = carregar_trilhas()
+            trilha = _trilha(trilhas, parts[1])
+            nivel = _nivel(trilha, parts[3]) if trilha else None
+            questao = _questao(nivel, parts[5]) if nivel else None
+            arquivo = questao["pasta"] / f"{parts[6]}.py" if questao else None
             if arquivo and arquivo.exists():
                 self._send(arquivo.read_text(encoding="utf-8"))
             else:
@@ -252,18 +307,21 @@ class Handler(BaseHTTPRequestHandler):
         parts = self.path.strip("/").split("/")
 
         # ---------- Laboratório ----------
-        # /trilha/<t>/nivel/<n>/save|run
-        if (len(parts) == 5 and parts[0] == "trilha" and parts[2] == "nivel"
-                and parts[4] in ("save", "run")):
+        # /trilha/<t>/nivel/<n>/questao/<q>/save|run
+        if (len(parts) == 7 and parts[0] == "trilha" and parts[2] == "nivel"
+                and parts[4] == "questao"
+                and parts[6] in ("save", "run")):
             trilhas = carregar_trilhas()
             trilha = _trilha(trilhas, parts[1])
             nivel = _nivel(trilha, parts[3]) if trilha else None
-            if not nivel:
-                self._send("nível não existe", status=404)
+            questao = _questao(nivel, parts[5]) if nivel else None
+            if not questao:
+                self._send("questão não existe", status=404)
                 return
 
             nivel_id = nivel["id"]
-            pasta = nivel["pasta"]
+            questao_id = questao["id"]
+            pasta = questao["pasta"]
             prog = carregar_progresso()
             if not LIBERAR_TODOS and nivel_id > prog["desbloqueado"]:
                 self._send(
@@ -275,9 +333,10 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(length) or b"{}")
             (pasta / "solucao.py").write_text(body["code"], encoding="utf-8")
 
-            if parts[4] == "save":
+            if parts[6] == "save":
                 self._send(
-                    f"salvo em trilhas/{trilha['id']}/niveis/{nivel_id}/solucao.py")
+                    "salvo em trilhas/" + trilha["id"]
+                    + f"/niveis/{nivel_id}/questoes/{questao_id}/solucao.py")
                 return
 
             try:
@@ -291,12 +350,12 @@ class Handler(BaseHTTPRequestHandler):
 
             saida = result.stdout + result.stderr
             if "PASSOU" in saida:
-                chave = f"{trilha['id']}/{nivel_id}"
+                chave = f"{trilha['id']}/{nivel_id}/{questao_id}"
                 if chave not in prog["completos"]:
                     prog["completos"].append(chave)
                 prog["desbloqueado"] = max(prog["desbloqueado"], nivel_id + 1)
                 salvar_progresso(prog)
-                commit_solucao(pasta, trilha["id"], nivel_id)
+                commit_solucao(pasta, trilha["id"], nivel_id, questao_id)
                 saida += "\ncommit registrado no histórico."
             self._send(saida)
             return

@@ -1,4 +1,4 @@
-"""Verifica a refatoração SRP: roda solucao.py e analisa as classes via AST."""
+"""Verifica: nenhuma classe pode misturar arquivo/JSON com print."""
 
 import ast
 import subprocess
@@ -58,8 +58,8 @@ def main() -> None:
 
     if result.returncode != 0:
         falhas.append(f"o arquivo falhou ao executar:\n{result.stderr.strip()}")
-    elif "120" not in result.stdout:
-        falhas.append("a demo precisa imprimir o relatório contendo o total '120'")
+    elif "50.00" not in result.stdout:
+        falhas.append("a demo precisa imprimir o extrato contendo o saldo '50.00'")
 
     print()
     if falhas:
@@ -67,8 +67,7 @@ def main() -> None:
         for f in falhas:
             print(f"  - {f}")
     else:
-        print("PASSOU! SRP aplicado: cada classe tem uma responsabilidade só.")
-        print("Nível 3 desbloqueado — recarregue a página.")
+        print("PASSOU! Finanças separadas: transações, arquivo e extrato em classes próprias.")
 
 
 if __name__ == "__main__":
