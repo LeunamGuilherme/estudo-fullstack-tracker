@@ -2,99 +2,147 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>evolve — tracker</title>
 <style>
+  :root {
+    --bg: #0e1116;
+    --surface: #151a23;
+    --surface-2: #1a202c;
+    --border: #242b38;
+    --text: #e8ebf0;
+    --muted: #8a93a5;
+    --accent: #7c8aff;
+    --accent-soft: #7c8aff22;
+    --green: #4ade80;
+    --green-soft: #4ade8022;
+    --amber: #fbbf24;
+    --amber-soft: #fbbf2422;
+    --mono: "Cascadia Code", Consolas, monospace;
+  }
   * { box-sizing: border-box; margin: 0 }
   body {
-    font-family: ui-monospace, Consolas, "Courier New", monospace;
-    background: #0d1117; color: #e6edf3; min-height: 100vh;
+    font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
   }
+
   header {
-    padding: 14px 20px; border-bottom: 1px solid #30363d;
-    background: #161b22; display: flex; align-items: center; gap: 16px;
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 28px; background: #0e1116dd; backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
   }
-  header h1 { font-size: 18px; font-weight: 700; color: #d2a8ff }
-  header h1 span { color: #8b949e; font-weight: 400; font-size: 13px }
-  #stats {
-    padding: 14px 20px; border-bottom: 1px solid #21262d;
-    display: flex; gap: 24px; flex-wrap: wrap; font-size: 13px; color: #8b949e;
-  }
-  #stats b { color: #e6edf3 }
-  .bar {
-    display: inline-block; width: 180px; height: 8px; border-radius: 4px;
-    background: #21262d; vertical-align: middle; overflow: hidden;
-  }
-  .bar i { display: block; height: 100%; background: #238636 }
+  .brand { font-size: 19px; font-weight: 700; letter-spacing: -.02em }
+  .brand b { color: var(--accent) }
+  .brand span { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 8px }
 
-  main { max-width: 960px; margin: 0 auto; padding: 20px }
-  .phase h2 {
-    font-size: 13px; text-transform: uppercase; letter-spacing: .05em;
-    color: #79c0ff; margin: 22px 0 10px;
+  main { max-width: 900px; margin: 0 auto; padding: 28px 24px 60px }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 34px }
+  @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr) } }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 16px;
   }
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px }
+  .stat .k { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px }
+  .stat .v { font-family: var(--mono); font-size: 19px; font-weight: 600 }
+  .stat .v small { font-size: 12px; color: var(--muted); font-weight: 400 }
+  .pbar { height: 5px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin-top: 9px }
+  .pbar i { display: block; height: 100%; border-radius: 3px; background: var(--accent) }
+
+  /* fases + cards */
+  .phase { margin-bottom: 30px }
+  .phase-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 12px; padding: 0 2px;
+  }
+  .phase-head h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--muted) }
+  .phase-head span { font-family: var(--mono); font-size: 12px; color: var(--muted) }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px }
   .card {
-    background: #161b22; border: 1px solid #30363d; border-radius: 8px;
-    padding: 12px 14px; cursor: pointer; transition: border-color .15s;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px; cursor: pointer;
+    transition: border-color .15s, transform .15s;
   }
-  .card:hover { border-color: #1f6feb }
-  .card .t { font-size: 14px; margin-bottom: 8px }
-  .card .m { font-size: 12px; color: #8b949e; display: flex; justify-content: space-between }
+  .card:hover { border-color: var(--accent); transform: translateY(-1px) }
+  .card .t { font-size: 14.5px; font-weight: 550; line-height: 1.35; margin-bottom: 10px }
+  .card .row { display: flex; align-items: center; justify-content: space-between; font-size: 12px }
+  .card .n { font-family: var(--mono); color: var(--muted) }
 
-  .badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 700 }
-  .b-pendente { background: #21262d; color: #8b949e }
-  .b-em_andamento { background: #9e6a0326; color: #e3b341 }
-  .b-concluido { background: #23863633; color: #7ee787 }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 3px 10px;
+    border-radius: 20px; letter-spacing: .02em;
+  }
+  .b-pendente { background: var(--surface-2); color: var(--muted) }
+  .b-em_andamento { background: var(--amber-soft); color: var(--amber) }
+  .b-concluido { background: var(--green-soft); color: var(--green) }
 
+  /* página do módulo */
   .back {
-    background: none; border: 0; color: #79c0ff; cursor: pointer;
-    font: inherit; font-size: 13px; padding: 0; margin-bottom: 14px;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: none; border: 0; color: var(--accent); cursor: pointer;
+    font: inherit; font-size: 13px; padding: 0; margin-bottom: 18px;
   }
-  .detail h2 { font-size: 20px; margin-bottom: 4px }
-  .detail .sub { color: #8b949e; font-size: 13px; margin-bottom: 18px }
-  .actions { display: flex; gap: 10px; margin-bottom: 22px }
+  .back:hover { text-decoration: underline }
+  .detail h2 { font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 8px }
+  .detail .sub { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; margin-bottom: 24px }
+  .detail .sub .n { font-family: var(--mono) }
+
+  .actions { margin-bottom: 26px }
   button.act {
-    background: #238636; border: 0; color: #fff; padding: 8px 16px;
-    border-radius: 6px; cursor: pointer; font: inherit; font-size: 13px;
+    background: var(--accent); border: 0; color: #0e1116; font-weight: 600;
+    padding: 9px 18px; border-radius: 10px; cursor: pointer; font: inherit; font-size: 13px;
+    transition: filter .15s;
   }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px }
-  @media (max-width: 720px) { .cols { grid-template-columns: 1fr } }
-  .col h3 {
-    font-size: 12px; text-transform: uppercase; color: #8b949e;
-    letter-spacing: .05em; margin-bottom: 10px;
-  }
-  .item {
-    background: #161b22; border: 1px solid #30363d; border-radius: 6px;
-    padding: 10px 12px; margin-bottom: 8px; font-size: 13px;
-  }
-  .item .d { color: #79c0ff; font-size: 11px; margin-bottom: 4px }
-  .checks { margin-bottom: 18px }
+  button.act:hover { filter: brightness(1.12) }
+
+  .section-t { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-bottom: 10px }
+
+  .checks { margin-bottom: 30px; display: flex; flex-direction: column; gap: 4px }
   .checks .item {
-    display: flex; gap: 8px; align-items: flex-start;
-    cursor: pointer; transition: border-color .15s;
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 11px 14px; border-radius: 10px; cursor: pointer;
+    font-size: 14px; line-height: 1.45; transition: background .15s;
   }
-  .checks .item:hover { border-color: #1f6feb }
-  .checks .mark { font-weight: 700 }
-  .checks .done .mark { color: #7ee787 }
-  .checks .done { opacity: .75 }
-  .checks .todo .mark { color: #8b949e }
-  .checks .idate { color: #484f58; font-size: 11px; margin-left: auto; white-space: nowrap }
-  .empty { color: #484f58; font-size: 13px; font-style: italic }
+  .checks .item:hover { background: var(--surface-2) }
+  .checks .box {
+    width: 19px; height: 19px; border-radius: 50%; flex: none; margin-top: 1px;
+    border: 2px solid #3a4152; display: grid; place-items: center;
+    font-size: 11px; color: transparent; transition: all .15s;
+  }
+  .checks .done .box { background: var(--green); border-color: var(--green); color: #0e1116; font-weight: 700 }
+  .checks .done .tt { color: var(--muted) }
+  .checks .idate { font-family: var(--mono); color: var(--muted); font-size: 11px; margin-left: auto; padding-top: 3px; white-space: nowrap }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px }
+  @media (max-width: 720px) { .cols { grid-template-columns: 1fr } }
+  .item-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; font-size: 13px;
+  }
+  .item-card .d { font-family: var(--mono); color: var(--accent); font-size: 11px; margin-bottom: 5px }
+  .empty { color: #4a5161; font-size: 13px; font-style: italic; padding: 8px 0 }
   textarea {
-    width: 100%; background: #0d1117; color: #e6edf3; border: 1px solid #30363d;
-    border-radius: 6px; padding: 10px; font: inherit; font-size: 13px;
-    resize: vertical; min-height: 64px; margin-bottom: 8px; outline: none;
+    width: 100%; background: var(--surface); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; font: inherit; font-size: 14px;
+    resize: vertical; min-height: 72px; margin-bottom: 10px; outline: none;
   }
-  textarea:focus { border-color: #1f6feb }
-  #msg { font-size: 13px; margin-top: 6px; min-height: 18px }
-  #msg.ok { color: #7ee787 } #msg.err { color: #ff7b72 }
+  textarea:focus { border-color: var(--accent) }
+  #msg { font-size: 13px; margin-top: 8px; min-height: 18px }
+  #msg.ok { color: var(--green) } #msg.err { color: #f87171 }
 </style>
 </head>
 <body>
 <header>
-  <h1>evolve <span>tracker de evolução</span></h1>
+  <div class="brand"><b>evolve</b><span>tracker de evolução</span></div>
 </header>
-<div id="stats"></div>
-<main id="view"></main>
+<main>
+  <div class="stats" id="stats"></div>
+  <div id="view"></div>
+</main>
 
 <script>
   const view = document.getElementById("view");
@@ -106,67 +154,82 @@
   async function home() {
     const data = await (await fetch("/api/roadmap")).json();
     const s = data.stats;
+    const pct = Math.round(s.progress * 100);
     stats.innerHTML = `
-      <span>progresso <span class="bar"><i style="width:${Math.round(s.progress*100)}%"></i></span>
-        <b>${Math.round(s.progress*100)}%</b> (${s.lessons_done}/${s.lessons_total} lições)</span>
-      <span>módulos <b>${s.modules_done}/${s.modules_total}</b></span>
-      <span>estudo <b>${hm(s.total_minutes)}</b> total · <b>${hm(s.week_minutes)}</b> na semana · ${s.sessions} sessões</span>`;
+      <div class="stat"><div class="k">progresso</div>
+        <div class="v">${pct}% <small>${s.lessons_done}/${s.lessons_total} lições</small></div>
+        <div class="pbar"><i style="width:${pct}%"></i></div></div>
+      <div class="stat"><div class="k">módulos</div>
+        <div class="v">${s.modules_done}<small>/${s.modules_total} concluídos</small></div></div>
+      <div class="stat"><div class="k">estudo total</div>
+        <div class="v">${hm(s.total_minutes)} <small>${s.sessions} sessões</small></div></div>
+      <div class="stat"><div class="k">esta semana</div>
+        <div class="v">${hm(s.week_minutes)}</div></div>`;
 
-    view.innerHTML = data.phases.map(p => `
+    view.innerHTML = data.phases.map(p => {
+      const done = p.topics.filter(t => t.status === "concluido").length;
+      return `
       <section class="phase">
-        <h2>${esc(p.name)}</h2>
-        <div class="cards">${p.topics.map(t => `
+        <div class="phase-head"><h2>${esc(p.name)}</h2><span>${done}/${p.topics.length}</span></div>
+        <div class="cards">${p.topics.map(t => {
+          const pct = t.lessons_total ? Math.round(t.lessons_done / t.lessons_total * 100) : 0;
+          return `
           <div class="card" onclick="openTopic(${t.id})">
             <div class="t">${esc(t.title)}</div>
-            <div class="m">
-              <span>${t.lessons_done}/${t.lessons_total} lições</span>
+            <div class="row">
+              <span class="n">${t.lessons_done}/${t.lessons_total} lições</span>
               <span class="badge b-${t.status}">${LABEL[t.status]}</span>
             </div>
-          </div>`).join("")}
+            <div class="pbar"><i style="width:${pct}%"></i></div>
+          </div>`}).join("")}
         </div>
-      </section>`).join("");
+      </section>`}).join("");
   }
 
   window.openTopic = async function(id) {
     const t = await (await fetch(`/api/topic/${id}`)).json();
-    stats.innerHTML = "";
+    const pct = t.lessons_total ? Math.round(t.lessons_done / t.lessons_total * 100) : 0;
     view.innerHTML = `
       <div class="detail">
         <button class="back" onclick="home()">← voltar ao roadmap</button>
         <h2>${esc(t.title)}</h2>
-        <div class="sub">${esc(t.phase)} ·
-          <span class="badge b-${t.status}">${LABEL[t.status]}</span> ·
-          ${t.lessons_done}/${t.lessons_total} lições</div>
+        <div class="sub">
+          <span>${esc(t.phase)}</span>·
+          <span class="badge b-${t.status}">${LABEL[t.status]}</span>·
+          <span class="n">${t.lessons_done}/${t.lessons_total}</span>
+        </div>
+        <div class="pbar" style="margin:-10px 0 26px"><i style="width:${pct}%"></i></div>
         <div class="actions">
           <button class="act" onclick="tick(${t.id})">+1 lição concluída</button>
         </div>
         ${t.items.length ? `
+          <div class="section-t">checklist do módulo</div>
           <div class="checks">
             ${t.items.map((it, i) => `
-              <div class="item ${it.done ? "done" : "todo"}"
+              <div class="item ${it.done ? "done" : ""}"
                    onclick="toggleItem(${t.id}, ${i})"
                    title="clique pra ${it.done ? "desmarcar" : "marcar"}">
-                <span class="mark">${it.done ? "✓" : "○"}</span>
-                <span>${esc(it.title)}</span>
+                <span class="box">${it.done ? "✓" : ""}</span>
+                <span class="tt">${esc(it.title)}</span>
                 ${it.done && it.date ? `<span class="idate">${esc(it.date)}</span>` : ""}
               </div>`).join("")}
           </div>` : ""}
         <div class="cols">
-          <div class="col">
-            <h3>Sessões de estudo</h3>
+          <div>
+            <div class="section-t">sessões de estudo</div>
             ${t.sessions.length ? t.sessions.map(s => `
-              <div class="item"><div class="d">${esc(s.date)} · ${s.minutes} min</div>
+              <div class="item-card"><div class="d">${esc(s.date)} · ${s.minutes} min</div>
                 ${esc(s.note || "")}</div>`).join("")
               : '<div class="empty">nenhuma sessão registrada — use python main.py log</div>'}
-            <h3 style="margin-top:18px">Datas das lições</h3>
-            ${t.lesson_dates.length ? t.lesson_dates.map((d,i) => `
-              <div class="item"><div class="d">${esc(d)}</div>lição ${i+1} concluída</div>`).join("")
+            <div class="section-t" style="margin-top:20px">datas das lições</div>
+            ${t.lesson_dates.length ? t.lesson_dates.map((d, i) => `
+              <div class="item-card"><div class="d">${esc(d)}</div>lição ${i + 1} concluída</div>`).join("")
               : '<div class="empty">sem datas registradas ainda</div>'}
           </div>
-          <div class="col">
-            <h3>Anotações</h3>
+          <div>
+            <div class="section-t">anotações</div>
             ${t.notes.length ? t.notes.map(n => `
-              <div class="item"><div class="d">${esc(n.date)}</div>${esc(n.text)}</div>`).join("")
+              <div class="item-card"><div class="d">${esc(n.date)}</div>${esc(n.text)}</div>`).join("")
               : '<div class="empty">nenhuma anotação ainda</div>'}
             <textarea id="note" placeholder="o que você aprendeu hoje nesse módulo?"></textarea>
             <button class="act" onclick="addNote(${t.id})">salvar anotação</button>

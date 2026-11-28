@@ -277,7 +277,7 @@
         {
           "title": "Trocar uma herança por composição",
           "done": true,
-          "date": null
+          "date": "2026-11-28"
         },
         {
           "title": "Refatorar uma classe que faz coisas demais aplicando responsabilidade única",
