@@ -36,6 +36,9 @@
   button.secondary { background: #21262d; border: 1px solid #30363d }
   button:hover:not(:disabled) { filter: brightness(1.15) }
 
+  #save-status { font-size: 12px; color: #8b949e }
+  #save-status.warn { color: #e3b341 }
+
   #resumo {
     padding: 6px 16px; font-size: 12px; color: #8b949e;
     background: #0d1117; border-bottom: 1px solid #21262d;
@@ -91,6 +94,7 @@
   <h1 id="titulo">Exercícios</h1>
   <nav id="trilhas"></nav>
   <nav id="tabs"></nav>
+  <span id="save-status"></span>
   <button class="secondary" id="btn-save">Salvar (Ctrl+S)</button>
   <button id="btn-run">Rodar testes</button>
 </header>
@@ -121,6 +125,9 @@
 
   let trilha = null;
   let nivel = 1;
+  let dirty = false;
+  let saveTimer = null;
+  const saveStatus = document.getElementById("save-status");
 
   const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -152,7 +159,45 @@
 
   function refresh() { hl.innerHTML = highlight(code.value); }
 
-  code.addEventListener("input", refresh);
+  // ---- auto-save: salva solucao.py no disco 1s após parar de digitar ----
+  function markDirty() {
+    dirty = true;
+    saveStatus.className = "warn";
+    saveStatus.textContent = "não salvo";
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(flushSave, 1000);
+  }
+
+  async function flushSave() {
+    if (!dirty || !trilha) return;
+    clearTimeout(saveTimer);
+    saveStatus.className = "";
+    saveStatus.textContent = "salvando...";
+    try {
+      await post("save");
+      dirty = false;
+      saveStatus.textContent = "salvo automaticamente";
+    } catch {
+      saveStatus.className = "warn";
+      saveStatus.textContent = "falha ao salvar — tentando de novo";
+      saveTimer = setTimeout(flushSave, 3000);
+    }
+  }
+
+  // último recurso ao fechar/trocar de aba: beacon vai pro servidor
+  // mesmo com a página descarregando
+  function beaconSave() {
+    if (!dirty || !trilha) return;
+    navigator.sendBeacon(
+      `/trilha/${trilha}/nivel/${nivel}/save`,
+      new Blob([JSON.stringify({ code: code.value })],
+               { type: "application/json" }));
+  }
+  window.addEventListener("beforeunload", beaconSave);
+  document.addEventListener("visibilitychange",
+    () => { if (document.hidden) beaconSave(); });
+
+  code.addEventListener("input", () => { refresh(); markDirty(); });
   code.addEventListener("scroll", () => {
     hl.parentElement.scrollTop = code.scrollTop;
     hl.parentElement.scrollLeft = code.scrollLeft;
@@ -162,6 +207,7 @@
       e.preventDefault();
       code.setRangeText("    ", code.selectionStart, code.selectionEnd, "end");
       refresh();
+      markDirty();
     }
     if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); save(); }
   });
@@ -207,17 +253,23 @@
       .then(t => { code.value = t; refresh(); });
   }
 
-  function selectTrilha(id) {
+  async function selectTrilha(id) {
+    await flushSave();
     trilha = id;
     nivel = 1;
+    dirty = false;
+    saveStatus.textContent = "";
     loadTrilhas();
     loadNiveis();
     loadFiles();
     out.textContent = `Trilha "${id}" — nível 1 carregado.`;
   }
 
-  function selectNivel(id) {
+  async function selectNivel(id) {
+    await flushSave();
     nivel = id;
+    dirty = false;
+    saveStatus.textContent = "";
     out.textContent = `Nível ${id} carregado.`;
     loadNiveis();
     loadFiles();
@@ -231,10 +283,18 @@
     });
     return r.text();
   }
-  async function save() { out.innerHTML = colorize(await post("save")); }
+  async function save() {
+    out.innerHTML = colorize(await post("save"));
+    dirty = false;
+    saveStatus.className = "";
+    saveStatus.textContent = "salvo";
+  }
   async function run() {
     out.textContent = "rodando...";
     const t = await post("run");
+    dirty = false;
+    saveStatus.className = "";
+    saveStatus.textContent = "salvo";
     out.innerHTML = colorize(t);
     if (t.includes("PASSOU")) loadNiveis();
   }

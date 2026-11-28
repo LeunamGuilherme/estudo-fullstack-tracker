@@ -1,4 +1,0 @@
-{
-  "titulo": "Primeira API",
-  "resumo": "app Flask + rotas GET /ping e /tarefas — o 'hello world' de API."
-}

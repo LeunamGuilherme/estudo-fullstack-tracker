@@ -1,4 +1,0 @@
-{
-  "titulo": "Login com JWT",
-  "resumo": "cadastro, login emitindo token e rota protegida por Bearer."
-}

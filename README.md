@@ -47,11 +47,12 @@ direto no dashboard (também acessível em `/lab`).
 O laboratório roda dentro do dashboard (`web/server.py`) — não
 precisa de servidor separado. Editor em trilhas com níveis:
 enunciado/referência à esquerda, solução à direita, verificador
-automático + commit ao passar. Trilhas atuais:
+automático + commit ao passar. O código salva sozinho a cada
+pausa na digitação (auto-save).
+
+Trilha atual:
 
 - **srp** — responsabilidade única (3 níveis)
-- **backend** — API com Flask: primeira API, CRUD de tarefas,
-  login com JWT (3 níveis) — dependências: `pip install flask pyjwt`
 
 ## Evolução planejada
 

@@ -1,4 +1,0 @@
-{
-  "titulo": "CRUD de tarefas",
-  "resumo": "GET, POST, PUT e DELETE com validação e erros claros (400/404)."
-}
