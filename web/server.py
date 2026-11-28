@@ -37,10 +37,7 @@ def _topic_dict(topic) -> dict:
         "lessons_done": topic.lessons_done,
         "lessons_total": topic.lessons_total,
         "lesson_dates": topic.lesson_dates,
-        "items": [
-            {"title": title, "done": i < topic.lessons_done}
-            for i, title in enumerate(topic.items)
-        ],
+        "items": topic.items,
     }
 
 
@@ -126,7 +123,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         parts = self.path.strip("/").split("/")
-        if len(parts) != 4 or parts[0] != "api" or parts[1] != "topic":
+        if len(parts) < 4 or parts[0] != "api" or parts[1] != "topic":
             self._send("não encontrado", status=404)
             return
 
@@ -142,11 +139,20 @@ class Handler(BaseHTTPRequestHandler):
             self._send("módulo não encontrado", status=404)
             return
 
-        if parts[3] == "tick":
+        # /api/topic/<id>/item/<index>/toggle
+        if len(parts) == 6 and parts[3] == "item" and parts[5] == "toggle":
+            try:
+                topic.toggle(int(parts[4]))
+            except (ValueError, IndexError):
+                self._send("item inválido", status=400)
+                return
+            storage.save_roadmap(roadmap)
+            self._json(_topic_dict(topic))
+        elif len(parts) == 4 and parts[3] == "tick":
             topic.tick()
             storage.save_roadmap(roadmap)
             self._json(_topic_dict(topic))
-        elif parts[3] == "note":
+        elif len(parts) == 4 and parts[3] == "note":
             length = int(self.headers.get("Content-Length", 0))
             body = json.loads(self.rfile.read(length) or b"{}")
             text = (body.get("text") or "").strip()

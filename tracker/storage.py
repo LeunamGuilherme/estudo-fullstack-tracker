@@ -2,7 +2,37 @@ import json
 from abc import ABC, abstractmethod
 from pathlib import Path
 
-from .models import JournalEntry, Roadmap, StudySession, Topic
+from .models import JournalEntry, Roadmap, StudySession, Topic, novo_item
+
+
+def _topic_from(raw: dict) -> Topic:
+    """Monta um Topic a partir do JSON.
+
+    Formato novo: "items" já vem pronto (title/done/date).
+    Formato antigo (lessons_done/lessons_total/lesson_dates): converte
+    pra itens genéricos "Lição n" mantendo o progresso.
+    """
+    items = raw.get("items")
+    if items:
+        itens = [
+            i if isinstance(i, dict) else novo_item(str(i))
+            for i in items
+        ]
+        for i in itens:
+            i.setdefault("done", False)
+            i.setdefault("date", None)
+    else:
+        done = raw.get("lessons_done", 0)
+        dates = raw.get("lesson_dates", [])
+        itens = [
+            novo_item(
+                f"Lição {i + 1}",
+                done=i < done,
+                item_date=dates[i] if i < done and i < len(dates) else None,
+            )
+            for i in range(raw.get("lessons_total", 0))
+        ]
+    return Topic(id=raw["id"], title=raw["title"], phase=raw["phase"], items=itens)
 
 
 class Storage(ABC):
@@ -42,19 +72,7 @@ class JsonStorage(Storage):
     # --- roadmap ---
     def load_roadmap(self) -> Roadmap:
         raw = json.loads(self.roadmap_file.read_text(encoding="utf-8"))
-        topics = [
-            Topic(
-                id=t["id"],
-                title=t["title"],
-                phase=t["phase"],
-                lessons_done=t.get("lessons_done", 0),
-                lessons_total=t.get("lessons_total", 0),
-                lesson_dates=t.get("lesson_dates", []),
-                items=t.get("items", []),
-            )
-            for t in raw["topics"]
-        ]
-        return Roadmap(topics)
+        return Roadmap([_topic_from(t) for t in raw["topics"]])
 
     def save_roadmap(self, roadmap: Roadmap) -> None:
         raw = {
@@ -63,9 +81,6 @@ class JsonStorage(Storage):
                     "id": t.id,
                     "title": t.title,
                     "phase": t.phase,
-                    "lessons_done": t.lessons_done,
-                    "lessons_total": t.lessons_total,
-                    "lesson_dates": t.lesson_dates,
                     "items": t.items,
                 }
                 for t in roadmap.topics

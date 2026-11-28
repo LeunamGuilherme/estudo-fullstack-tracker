@@ -11,21 +11,34 @@ class Status(Enum):
     CONCLUIDO = "concluido"
 
 
+def novo_item(title: str, done: bool = False, item_date: str | None = None) -> dict:
+    return {"title": title, "done": done, "date": item_date}
+
+
 @dataclass
 class Topic:
     """Um módulo do roadmap.
 
-    O status não é armazenado: é derivado das lições concluídas,
-    como no contador "4/6" da plataforma do curso.
+    O progresso mora nos itens: cada um tem title/done/date.
+    O status e os contadores são derivados deles.
     """
 
     id: int
     title: str
     phase: str
-    lessons_done: int = 0
-    lessons_total: int = 0
-    lesson_dates: list[str] = field(default_factory=list)
-    items: list[str] = field(default_factory=list)
+    items: list[dict] = field(default_factory=list)
+
+    @property
+    def lessons_done(self) -> int:
+        return sum(1 for i in self.items if i["done"])
+
+    @property
+    def lessons_total(self) -> int:
+        return len(self.items)
+
+    @property
+    def lesson_dates(self) -> list[str]:
+        return [i["date"] for i in self.items if i["done"] and i.get("date")]
 
     @property
     def status(self) -> Status:
@@ -35,25 +48,26 @@ class Topic:
             return Status.CONCLUIDO
         return Status.EM_ANDAMENTO
 
-    def _add_lesson(self) -> None:
-        self.lessons_done += 1
-        self.lesson_dates.append(date.today().isoformat())
+    def _mark(self, item: dict, done: bool) -> None:
+        item["done"] = done
+        item["date"] = date.today().isoformat() if done else None
+
+    def toggle(self, index: int) -> None:
+        self._mark(self.items[index], not self.items[index]["done"])
 
     def tick(self) -> None:
-        if self.lessons_done < max(self.lessons_total, 1):
-            self._add_lesson()
+        item = next((i for i in self.items if not i["done"]), None)
+        if item is not None:
+            self._mark(item, True)
 
     def complete(self) -> None:
-        self.lessons_total = max(self.lessons_total, 1)
-        while self.lessons_done < self.lessons_total:
-            self._add_lesson()
+        for item in self.items:
+            if not item["done"]:
+                self._mark(item, True)
 
     def set_progress(self, lessons_done: int) -> None:
-        target = max(0, min(lessons_done, self.lessons_total))
-        while self.lessons_done < target:
-            self._add_lesson()
-        self.lessons_done = target
-        del self.lesson_dates[target:]
+        for index, item in enumerate(self.items):
+            self._mark(item, index < lessons_done)
 
 
 @dataclass

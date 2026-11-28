@@ -68,11 +68,16 @@
   }
   .item .d { color: #79c0ff; font-size: 11px; margin-bottom: 4px }
   .checks { margin-bottom: 18px }
-  .checks .item { display: flex; gap: 8px; align-items: flex-start }
+  .checks .item {
+    display: flex; gap: 8px; align-items: flex-start;
+    cursor: pointer; transition: border-color .15s;
+  }
+  .checks .item:hover { border-color: #1f6feb }
   .checks .mark { font-weight: 700 }
   .checks .done .mark { color: #7ee787 }
   .checks .done { opacity: .75 }
   .checks .todo .mark { color: #8b949e }
+  .checks .idate { color: #484f58; font-size: 11px; margin-left: auto; white-space: nowrap }
   .empty { color: #484f58; font-size: 13px; font-style: italic }
   textarea {
     width: 100%; background: #0d1117; color: #e6edf3; border: 1px solid #30363d;
@@ -137,10 +142,13 @@
         </div>
         ${t.items.length ? `
           <div class="checks">
-            ${t.items.map(it => `
-              <div class="item ${it.done ? "done" : "todo"}">
+            ${t.items.map((it, i) => `
+              <div class="item ${it.done ? "done" : "todo"}"
+                   onclick="toggleItem(${t.id}, ${i})"
+                   title="clique pra ${it.done ? "desmarcar" : "marcar"}">
                 <span class="mark">${it.done ? "✓" : "○"}</span>
                 <span>${esc(it.title)}</span>
+                ${it.done && it.date ? `<span class="idate">${esc(it.date)}</span>` : ""}
               </div>`).join("")}
           </div>` : ""}
         <div class="cols">
@@ -171,6 +179,10 @@
   window.home = home;
   window.tick = async function(id) {
     await fetch(`/api/topic/${id}/tick`, { method: "POST" });
+    openTopic(id);
+  };
+  window.toggleItem = async function(id, index) {
+    await fetch(`/api/topic/${id}/item/${index}/toggle`, { method: "POST" });
     openTopic(id);
   };
   window.addNote = async function(id) {

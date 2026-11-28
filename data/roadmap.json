@@ -4,122 +4,536 @@
       "id": 1,
       "title": "Escolha onde quer trabalhar e a sua stack",
       "phase": "Fundamentos",
-      "lessons_done": 0,
-      "lessons_total": 6
+      "items": [
+        {
+          "title": "Lição 1",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 2",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 3",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 4",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 5",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 6",
+          "done": false,
+          "date": null
+        }
+      ]
     },
     {
       "id": 2,
       "title": "Inglês técnico",
       "phase": "Fundamentos",
-      "lessons_done": 0,
-      "lessons_total": 5
+      "items": [
+        {
+          "title": "Lição 1",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 2",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 3",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 4",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 5",
+          "done": false,
+          "date": null
+        }
+      ]
     },
     {
       "id": 3,
       "title": "Terminal e Linux básico",
       "phase": "Fundamentos",
-      "lessons_done": 0,
-      "lessons_total": 5
+      "items": [
+        {
+          "title": "Lição 1",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 2",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 3",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 4",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 5",
+          "done": false,
+          "date": null
+        }
+      ]
     },
     {
       "id": 4,
       "title": "Lógica, algoritmos e estrutura de dados",
       "phase": "Fundamentos",
-      "lessons_done": 0,
-      "lessons_total": 9
+      "items": [
+        {
+          "title": "Lição 1",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 2",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 3",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 4",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 5",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 6",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 7",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 8",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 9",
+          "done": false,
+          "date": null
+        }
+      ]
     },
     {
       "id": 5,
       "title": "A linguagem da sua stack (Python)",
       "phase": "Linguagem e ferramentas",
-      "lessons_done": 0,
-      "lessons_total": 6
+      "items": [
+        {
+          "title": "Lição 1",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 2",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 3",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 4",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 5",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 6",
+          "done": false,
+          "date": null
+        }
+      ]
     },
     {
       "id": 6,
       "title": "IA como ferramenta",
       "phase": "Linguagem e ferramentas",
-      "lessons_done": 0,
-      "lessons_total": 5
+      "items": [
+        {
+          "title": "Lição 1",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 2",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 3",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 4",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 5",
+          "done": false,
+          "date": null
+        }
+      ]
     },
     {
       "id": 7,
       "title": "TypeScript",
       "phase": "Linguagem e ferramentas",
-      "lessons_done": 5,
-      "lessons_total": 5
+      "items": [
+        {
+          "title": "Lição 1",
+          "done": true,
+          "date": null
+        },
+        {
+          "title": "Lição 2",
+          "done": true,
+          "date": null
+        },
+        {
+          "title": "Lição 3",
+          "done": true,
+          "date": null
+        },
+        {
+          "title": "Lição 4",
+          "done": true,
+          "date": null
+        },
+        {
+          "title": "Lição 5",
+          "done": true,
+          "date": null
+        }
+      ]
     },
     {
       "id": 8,
       "title": "Orientação a objetos e SOLID",
       "phase": "POO e SOLID",
-      "lessons_done": 4,
-      "lessons_total": 6,
       "items": [
-        "Modelar um domínio simples, como biblioteca, loja ou banco, com classes e relacionamentos",
-        "Encapsular o estado com atributos privados e métodos que validam as regras",
-        "Criar uma interface com duas implementações e usar as duas pelo mesmo contrato",
-        "Trocar uma herança por composição",
-        "Refatorar uma classe que faz coisas demais aplicando responsabilidade única",
-        "Explicar em voz alta cada letra do SOLID com um exemplo seu"
+        {
+          "title": "Modelar um domínio simples, como biblioteca, loja ou banco, com classes e relacionamentos",
+          "done": true,
+          "date": null
+        },
+        {
+          "title": "Encapsular o estado com atributos privados e métodos que validam as regras",
+          "done": true,
+          "date": null
+        },
+        {
+          "title": "Criar uma interface com duas implementações e usar as duas pelo mesmo contrato",
+          "done": true,
+          "date": null
+        },
+        {
+          "title": "Trocar uma herança por composição",
+          "done": true,
+          "date": null
+        },
+        {
+          "title": "Refatorar uma classe que faz coisas demais aplicando responsabilidade única",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Explicar em voz alta cada letra do SOLID com um exemplo seu",
+          "done": false,
+          "date": null
+        }
       ]
     },
     {
       "id": 9,
       "title": "Framework back-end",
       "phase": "Back-end e arquitetura",
-      "lessons_done": 0,
-      "lessons_total": 6,
       "items": [
-        "Criar um projeto com o framework da sua stack",
-        "Fazer rotas GET, POST, PUT e DELETE",
-        "Validar os dados recebidos e devolver erros claros",
-        "Implementar cadastro e login com JWT",
-        "Escrever testes automatizados para a API",
-        "Testar a API com Insomnia ou Postman"
+        {
+          "title": "Criar um projeto com o framework da sua stack",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Fazer rotas GET, POST, PUT e DELETE",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Validar os dados recebidos e devolver erros claros",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Implementar cadastro e login com JWT",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Escrever testes automatizados para a API",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Testar a API com Insomnia ou Postman",
+          "done": false,
+          "date": null
+        }
       ]
     },
     {
       "id": 10,
       "title": "Banco de dados SQL e NoSQL",
       "phase": "Back-end e arquitetura",
-      "lessons_done": 0,
-      "lessons_total": 6
+      "items": [
+        {
+          "title": "Lição 1",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 2",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 3",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 4",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 5",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 6",
+          "done": false,
+          "date": null
+        }
+      ]
     },
     {
       "id": 11,
       "title": "Arquitetura: MVC e design patterns",
       "phase": "Back-end e arquitetura",
-      "lessons_done": 0,
-      "lessons_total": 6
+      "items": [
+        {
+          "title": "Lição 1",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 2",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 3",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 4",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 5",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 6",
+          "done": false,
+          "date": null
+        }
+      ]
     },
     {
       "id": 12,
       "title": "Framework front-end",
       "phase": "Front-end",
-      "lessons_done": 0,
-      "lessons_total": 6
+      "items": [
+        {
+          "title": "Lição 1",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 2",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 3",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 4",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 5",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 6",
+          "done": false,
+          "date": null
+        }
+      ]
     },
     {
       "id": 13,
       "title": "Docker",
       "phase": "DevOps e deploy",
-      "lessons_done": 0,
-      "lessons_total": 4
+      "items": [
+        {
+          "title": "Lição 1",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 2",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 3",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 4",
+          "done": false,
+          "date": null
+        }
+      ]
     },
     {
       "id": 14,
       "title": "CI/CD e deploy",
       "phase": "DevOps e deploy",
-      "lessons_done": 0,
-      "lessons_total": 5
+      "items": [
+        {
+          "title": "Lição 1",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 2",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 3",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 4",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 5",
+          "done": false,
+          "date": null
+        }
+      ]
     },
     {
       "id": 15,
       "title": "Projetos full stack",
       "phase": "Projetos",
-      "lessons_done": 0,
-      "lessons_total": 6
+      "items": [
+        {
+          "title": "Lição 1",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 2",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 3",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 4",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 5",
+          "done": false,
+          "date": null
+        },
+        {
+          "title": "Lição 6",
+          "done": false,
+          "date": null
+        }
+      ]
     }
   ]
 }
