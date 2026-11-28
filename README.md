@@ -7,10 +7,11 @@ Escrito em Python puro (stdlib), com POO — porque é a fase atual do roadmap.
 
 ```bash
 python main.py status            # resumo: progresso, horas, foco atual
-python main.py roadmap           # fases e tópicos com status
-python main.py start 5           # marca tópico 5 como "em andamento"
-python main.py done 5            # marca tópico 5 como concluído
-python main.py log 90 -t 5 -n "estudei herança"   # registra sessão
+python main.py roadmap           # fases e módulos com lições (4/6)
+python main.py tick 8            # conclui +1 lição do módulo 8
+python main.py progress 8 4      # define exatamente 4 lições feitas
+python main.py done 8            # conclui o módulo inteiro
+python main.py log 90 -t 8 -n "estudei SOLID"   # registra sessão
 python main.py note "aprendi X"  # diário de aprendizado
 python main.py journal           # últimas anotações
 ```

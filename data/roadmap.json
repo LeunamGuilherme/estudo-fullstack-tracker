@@ -1,22 +1,109 @@
 {
   "topics": [
-    { "id": 1, "title": "Sintaxe, variáveis e tipos", "phase": "Fundamentos de Python", "status": "concluido" },
-    { "id": 2, "title": "Condicionais e loops", "phase": "Fundamentos de Python", "status": "concluido" },
-    { "id": 3, "title": "Funções e escopo", "phase": "Fundamentos de Python", "status": "concluido" },
-    { "id": 4, "title": "Listas, dicts e comprehensions", "phase": "Fundamentos de Python", "status": "concluido" },
-    { "id": 5, "title": "Classes e objetos", "phase": "POO", "status": "em_andamento" },
-    { "id": 6, "title": "Encapsulamento e propriedades", "phase": "POO" },
-    { "id": 7, "title": "Herança e polimorfismo", "phase": "POO" },
-    { "id": 8, "title": "Dunder methods e dataclasses", "phase": "POO" },
-    { "id": 9, "title": "Git e GitHub", "phase": "Ferramentas" },
-    { "id": 10, "title": "SQL e modelagem de dados", "phase": "Banco de dados" },
-    { "id": 11, "title": "SQLite/PostgreSQL com Python", "phase": "Banco de dados" },
-    { "id": 12, "title": "APIs REST (FastAPI ou Flask)", "phase": "Back-end" },
-    { "id": 13, "title": "Autenticação e segurança básica", "phase": "Back-end" },
-    { "id": 14, "title": "HTML e CSS", "phase": "Front-end" },
-    { "id": 15, "title": "JavaScript", "phase": "Front-end" },
-    { "id": 16, "title": "Framework front-end (React/Vue)", "phase": "Front-end" },
-    { "id": 17, "title": "Testes com pytest", "phase": "Qualidade" },
-    { "id": 18, "title": "Deploy (Docker, nuvem)", "phase": "Deploy" }
+    {
+      "id": 1,
+      "title": "Escolha onde quer trabalhar e a sua stack",
+      "phase": "Fundamentos",
+      "lessons_done": 0,
+      "lessons_total": 6
+    },
+    {
+      "id": 2,
+      "title": "Inglês técnico",
+      "phase": "Fundamentos",
+      "lessons_done": 0,
+      "lessons_total": 5
+    },
+    {
+      "id": 3,
+      "title": "Terminal e Linux básico",
+      "phase": "Fundamentos",
+      "lessons_done": 0,
+      "lessons_total": 5
+    },
+    {
+      "id": 4,
+      "title": "Lógica, algoritmos e estrutura de dados",
+      "phase": "Fundamentos",
+      "lessons_done": 0,
+      "lessons_total": 9
+    },
+    {
+      "id": 5,
+      "title": "A linguagem da sua stack (Python)",
+      "phase": "Linguagem e ferramentas",
+      "lessons_done": 0,
+      "lessons_total": 6
+    },
+    {
+      "id": 6,
+      "title": "IA como ferramenta",
+      "phase": "Linguagem e ferramentas",
+      "lessons_done": 0,
+      "lessons_total": 5
+    },
+    {
+      "id": 7,
+      "title": "TypeScript",
+      "phase": "Linguagem e ferramentas",
+      "lessons_done": 5,
+      "lessons_total": 5
+    },
+    {
+      "id": 8,
+      "title": "Orientação a objetos e SOLID",
+      "phase": "POO e SOLID",
+      "lessons_done": 4,
+      "lessons_total": 6
+    },
+    {
+      "id": 9,
+      "title": "Framework back-end",
+      "phase": "Back-end e arquitetura",
+      "lessons_done": 0,
+      "lessons_total": 6
+    },
+    {
+      "id": 10,
+      "title": "Banco de dados SQL e NoSQL",
+      "phase": "Back-end e arquitetura",
+      "lessons_done": 0,
+      "lessons_total": 6
+    },
+    {
+      "id": 11,
+      "title": "Arquitetura: MVC e design patterns",
+      "phase": "Back-end e arquitetura",
+      "lessons_done": 0,
+      "lessons_total": 6
+    },
+    {
+      "id": 12,
+      "title": "Framework front-end",
+      "phase": "Front-end",
+      "lessons_done": 0,
+      "lessons_total": 6
+    },
+    {
+      "id": 13,
+      "title": "Docker",
+      "phase": "DevOps e deploy",
+      "lessons_done": 0,
+      "lessons_total": 4
+    },
+    {
+      "id": 14,
+      "title": "CI/CD e deploy",
+      "phase": "DevOps e deploy",
+      "lessons_done": 0,
+      "lessons_total": 5
+    },
+    {
+      "id": 15,
+      "title": "Projetos full stack",
+      "phase": "Projetos",
+      "lessons_done": 0,
+      "lessons_total": 6
+    }
   ]
 }

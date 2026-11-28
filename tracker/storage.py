@@ -2,7 +2,7 @@ import json
 from abc import ABC, abstractmethod
 from pathlib import Path
 
-from .models import JournalEntry, Roadmap, Status, StudySession, Topic
+from .models import JournalEntry, Roadmap, StudySession, Topic
 
 
 class Storage(ABC):
@@ -47,7 +47,8 @@ class JsonStorage(Storage):
                 id=t["id"],
                 title=t["title"],
                 phase=t["phase"],
-                status=Status(t.get("status", "pendente")),
+                lessons_done=t.get("lessons_done", 0),
+                lessons_total=t.get("lessons_total", 0),
             )
             for t in raw["topics"]
         ]
@@ -56,7 +57,13 @@ class JsonStorage(Storage):
     def save_roadmap(self, roadmap: Roadmap) -> None:
         raw = {
             "topics": [
-                {"id": t.id, "title": t.title, "phase": t.phase, "status": t.status.value}
+                {
+                    "id": t.id,
+                    "title": t.title,
+                    "phase": t.phase,
+                    "lessons_done": t.lessons_done,
+                    "lessons_total": t.lessons_total,
+                }
                 for t in roadmap.topics
             ]
         }

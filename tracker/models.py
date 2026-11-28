@@ -12,13 +12,35 @@ class Status(Enum):
 
 @dataclass
 class Topic:
+    """Um módulo do roadmap.
+
+    O status não é armazenado: é derivado das lições concluídas,
+    como no contador "4/6" da plataforma do curso.
+    """
+
     id: int
     title: str
     phase: str
-    status: Status = Status.PENDENTE
+    lessons_done: int = 0
+    lessons_total: int = 0
 
-    def mark(self, status: Status) -> None:
-        self.status = status
+    @property
+    def status(self) -> Status:
+        if self.lessons_done <= 0:
+            return Status.PENDENTE
+        if self.lessons_total > 0 and self.lessons_done >= self.lessons_total:
+            return Status.CONCLUIDO
+        return Status.EM_ANDAMENTO
+
+    def tick(self) -> None:
+        self.lessons_done = min(self.lessons_done + 1, max(self.lessons_total, 1))
+
+    def complete(self) -> None:
+        self.lessons_total = max(self.lessons_total, 1)
+        self.lessons_done = self.lessons_total
+
+    def set_progress(self, lessons_done: int) -> None:
+        self.lessons_done = max(0, min(lessons_done, self.lessons_total))
 
 
 @dataclass
@@ -57,8 +79,16 @@ class Roadmap:
         return sum(1 for t in self.topics if t.status is Status.CONCLUIDO)
 
     @property
+    def lessons_done(self) -> int:
+        return sum(t.lessons_done for t in self.topics)
+
+    @property
+    def lessons_total(self) -> int:
+        return sum(t.lessons_total for t in self.topics)
+
+    @property
     def progress(self) -> float:
-        return self.done_count / len(self.topics) if self.topics else 0.0
+        return self.lessons_done / self.lessons_total if self.lessons_total else 0.0
 
     def current(self) -> Topic | None:
         return next((t for t in self.topics if t.status is Status.EM_ANDAMENTO), None)
