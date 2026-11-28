@@ -25,6 +25,7 @@ class Topic:
     lessons_done: int = 0
     lessons_total: int = 0
     lesson_dates: list[str] = field(default_factory=list)
+    items: list[str] = field(default_factory=list)
 
     @property
     def status(self) -> Status:

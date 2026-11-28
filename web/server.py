@@ -37,6 +37,10 @@ def _topic_dict(topic) -> dict:
         "lessons_done": topic.lessons_done,
         "lessons_total": topic.lessons_total,
         "lesson_dates": topic.lesson_dates,
+        "items": [
+            {"title": title, "done": i < topic.lessons_done}
+            for i, title in enumerate(topic.items)
+        ],
     }
 
 

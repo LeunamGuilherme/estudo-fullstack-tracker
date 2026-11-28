@@ -54,14 +54,30 @@
       "title": "Orientação a objetos e SOLID",
       "phase": "POO e SOLID",
       "lessons_done": 4,
-      "lessons_total": 6
+      "lessons_total": 6,
+      "items": [
+        "Modelar um domínio simples, como biblioteca, loja ou banco, com classes e relacionamentos",
+        "Encapsular o estado com atributos privados e métodos que validam as regras",
+        "Criar uma interface com duas implementações e usar as duas pelo mesmo contrato",
+        "Trocar uma herança por composição",
+        "Refatorar uma classe que faz coisas demais aplicando responsabilidade única",
+        "Explicar em voz alta cada letra do SOLID com um exemplo seu"
+      ]
     },
     {
       "id": 9,
       "title": "Framework back-end",
       "phase": "Back-end e arquitetura",
       "lessons_done": 0,
-      "lessons_total": 6
+      "lessons_total": 6,
+      "items": [
+        "Criar um projeto com o framework da sua stack",
+        "Fazer rotas GET, POST, PUT e DELETE",
+        "Validar os dados recebidos e devolver erros claros",
+        "Implementar cadastro e login com JWT",
+        "Escrever testes automatizados para a API",
+        "Testar a API com Insomnia ou Postman"
+      ]
     },
     {
       "id": 10,
