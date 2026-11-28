@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Exercício SRP</title>
+<title>Exercícios</title>
 <style>
   * { box-sizing: border-box; margin: 0 }
   body {
@@ -13,17 +13,22 @@
   header {
     padding: 10px 16px; border-bottom: 1px solid #30363d;
     display: flex; gap: 10px; align-items: center;
-    background: #161b22;
+    background: #161b22; flex-wrap: wrap;
   }
   header h1 { font-size: 15px; font-weight: 600; color: #d2a8ff; margin-right: 8px }
-  #tabs { display: flex; gap: 6px; margin-right: auto }
+  #trilhas, #tabs { display: flex; gap: 6px }
+  #tabs { margin-right: auto }
+  .trilha {
+    padding: 6px 12px; border-radius: 14px; font: inherit; font-size: 12px;
+    background: #21262d; border: 1px solid #30363d; color: #8b949e; cursor: pointer;
+  }
+  .trilha.active { border-color: #d2a8ff; color: #d2a8ff }
   .tab {
     width: 34px; height: 34px; border-radius: 6px; font: inherit; font-weight: 700;
     background: #21262d; border: 1px solid #30363d; color: #8b949e; cursor: pointer;
   }
   .tab.active { border-color: #1f6feb; color: #79c0ff }
   .tab.done { border-color: #238636; color: #7ee787 }
-  .tab:disabled { opacity: .35; cursor: not-allowed }
   button {
     background: #238636; border: 0; color: #fff;
     padding: 7px 14px; border-radius: 6px; cursor: pointer; font: inherit;
@@ -83,7 +88,8 @@
 </head>
 <body>
 <header>
-  <h1 id="titulo">Exercício SRP</h1>
+  <h1 id="titulo">Exercícios</h1>
+  <nav id="trilhas"></nav>
   <nav id="tabs"></nav>
   <button class="secondary" id="btn-save">Salvar (Ctrl+S)</button>
   <button id="btn-run">Rodar testes</button>
@@ -91,7 +97,7 @@
 <div id="resumo"></div>
 <main>
   <div class="pane ref">
-    <h2>Referência</h2>
+    <h2>Referência / enunciado</h2>
     <div class="editor"><pre><code id="ref"></code></pre></div>
   </div>
   <div class="pane edit">
@@ -102,16 +108,18 @@
     </div>
   </div>
 </main>
-<pre id="output">Edite o código à direita e aperte "Rodar testes".</pre>
+<pre id="output">Escolha a trilha e o nível, edite à direita e aperte "Rodar testes".</pre>
 <script>
   const code = document.getElementById("code");
   const hl = document.getElementById("hl");
   const out = document.getElementById("output");
   const ref = document.getElementById("ref");
   const tabs = document.getElementById("tabs");
+  const trilhasEl = document.getElementById("trilhas");
   const titulo = document.getElementById("titulo");
   const resumo = document.getElementById("resumo");
 
+  let trilha = null;
   let nivel = 1;
 
   const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -135,9 +143,9 @@
   function colorize(t) {
     return t.split("\n").map(l => {
       const cls = /PASSOU/.test(l) ? "o-ok"
-        : /ERRO|Ainda não passou|falhou|bloqueado/.test(l) ? "o-err"
-        : /FALTA|SRP\]|mistura|separe|desbloqueado/.test(l) ? "o-warn"
-        : /info|salvo/.test(l) ? "o-info" : "";
+        : /ERRO|Ainda não passou|falhou|bloqueado|esperado|exceção/.test(l) ? "o-err"
+        : /FALTA|SRP\]|mistura|separe|desbloqueado|recebido/.test(l) ? "o-warn"
+        : /info|salvo|casos/.test(l) ? "o-info" : "";
       return `<span class="${cls}">${esc(l)}</span>`;
     }).join("\n");
   }
@@ -158,8 +166,21 @@
     if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); save(); }
   });
 
+  async function loadTrilhas() {
+    const trilhas = await (await fetch("/trilhas")).json();
+    trilhasEl.innerHTML = "";
+    for (const t of trilhas) {
+      const b = document.createElement("button");
+      b.textContent = t.titulo;
+      b.className = "trilha" + (t.id === trilha ? " active" : "");
+      b.onclick = () => selectTrilha(t.id);
+      trilhasEl.appendChild(b);
+    }
+    if (!trilha && trilhas.length) selectTrilha(trilhas[0].id);
+  }
+
   async function loadNiveis() {
-    const niveis = await (await fetch("/niveis")).json();
+    const niveis = await (await fetch(`/trilha/${trilha}/niveis`)).json();
     tabs.innerHTML = "";
     for (const n of niveis) {
       const b = document.createElement("button");
@@ -169,24 +190,33 @@
         + (n.id === nivel ? " active" : "");
       b.disabled = !n.desbloqueado;
       b.title = n.titulo;
-      b.onclick = () => select(n.id);
+      b.onclick = () => selectNivel(n.id);
       tabs.appendChild(b);
     }
     const atual = niveis.find(n => n.id === nivel);
     if (atual) {
-      titulo.textContent = `SRP — Nível ${atual.id}: ${atual.titulo}`;
+      titulo.textContent = `Nível ${atual.id}: ${atual.titulo}`;
       resumo.textContent = atual.resumo;
     }
   }
 
   function loadFiles() {
-    fetch(`/nivel/${nivel}/referencia`).then(r => r.text())
+    fetch(`/trilha/${trilha}/nivel/${nivel}/referencia`).then(r => r.text())
       .then(t => ref.innerHTML = highlight(t));
-    fetch(`/nivel/${nivel}/solucao`).then(r => r.text())
+    fetch(`/trilha/${trilha}/nivel/${nivel}/solucao`).then(r => r.text())
       .then(t => { code.value = t; refresh(); });
   }
 
-  function select(id) {
+  function selectTrilha(id) {
+    trilha = id;
+    nivel = 1;
+    loadTrilhas();
+    loadNiveis();
+    loadFiles();
+    out.textContent = `Trilha "${id}" — nível 1 carregado.`;
+  }
+
+  function selectNivel(id) {
     nivel = id;
     out.textContent = `Nível ${id} carregado.`;
     loadNiveis();
@@ -194,7 +224,7 @@
   }
 
   async function post(acao) {
-    const r = await fetch(`/nivel/${nivel}/${acao}`, {
+    const r = await fetch(`/trilha/${trilha}/nivel/${nivel}/${acao}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ code: code.value }),
@@ -211,8 +241,7 @@
   document.getElementById("btn-save").onclick = save;
   document.getElementById("btn-run").onclick = run;
 
-  loadNiveis();
-  loadFiles();
+  loadTrilhas();
 </script>
 </body>
 </html>

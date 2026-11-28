@@ -45,8 +45,13 @@ concluir lição e salvar anotação por lá também).
 python exercicios/server.py   # http://localhost:8000
 ```
 
-Ambiente com níveis progressivos (SRP): referência à esquerda,
-sua solução à direita, verificador automático + commit ao passar.
+Ambiente de exercícios em trilhas com níveis: enunciado/referência
+à esquerda, solução à direita, verificador automático + commit ao
+passar. Trilhas atuais:
+
+- **srp** — responsabilidade única (3 níveis)
+- **leetcode** — lógica estilo LeetCode: FizzBuzz, Two Sum,
+  parênteses válidos (3 níveis)
 
 ## Evolução planejada
 
