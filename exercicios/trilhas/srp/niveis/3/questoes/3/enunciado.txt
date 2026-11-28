@@ -1,0 +1,36 @@
+O QUE ESTÁ ACONTECENDO
+
+O código da biblioteca JÁ está refatorado. 3 classes com papéis
+claros:
+
+  - Livro              -> só os dados de um livro
+  - BibliotecaArquivo  -> só salva/carrega do arquivo
+  - Relatorio          -> só imprime
+
+SUA MISSÃO é adicionar features novas sem estragar a separação:
+
+  1. no relatório: a média de páginas dos livros (esperado 250)
+  2. salvar "resumo.txt" contendo o total de páginas (1000)
+
+POR QUE É UM DESAFIO
+
+Calcular a média é LÓGICA; escrever resumo.txt é ARQUIVO;
+imprimir é TELA. Se você empilhar os 3 dentro do Relatorio,
+ela deixa de ser "só apresentação" e vira a god class de novo.
+
+PASSO A PASSO
+
+1. A média/total são cálculos sobre os livros — crie uma
+   classe de lógica (ex: Biblioteca) ou um método que devolve
+   os números.
+2. resumo.txt é escrita em arquivo — mora na classe de
+   persistência ou numa classe nova.
+3. O Relatorio só recebe os valores prontos e imprime.
+4. Clique em "Rodar testes".
+
+O QUE O VERIFICADOR CHECA
+
+- seu código compila e roda sem erro
+- saída mostra "250" E o texto indica que é a média
+- resumo.txt é criado com "1000" dentro
+- nenhuma classe chama arquivo E print juntas

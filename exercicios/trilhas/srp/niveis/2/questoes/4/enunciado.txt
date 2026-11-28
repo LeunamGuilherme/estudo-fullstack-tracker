@@ -1,0 +1,32 @@
+O QUE ESTÁ ACONTECENDO
+
+A classe Financas é uma "god class": 3 responsabilidades na
+mesma classe:
+
+  - guarda as transações     -> DADOS (self.transacoes)
+  - salva e carrega o JSON   -> ARQUIVO (open, json.dump/load)
+  - imprime o extrato        -> TELA (print)
+
+POR QUE É UM PROBLEMA
+
+O registro das transações, o arquivo em disco e a apresentação
+do extrato são decisões separadas. Juntas, qualquer ajuste em
+uma pode afetar as outras — e testar o saldo sem imprimir nada
+fica impossível.
+
+PASSO A PASSO
+
+1. Crie Financas só com os dados: registrar transações e
+   calcular o saldo. Sem arquivo, sem print.
+2. Crie a classe de persistência: salva e carrega o JSON.
+3. Crie Extrato (ou similar): recebe as transações e imprime
+   formatado.
+4. Na demo: registre, salve, imprima.
+5. Clique em "Rodar testes".
+
+O QUE O VERIFICADOR CHECA
+
+- seu código compila e roda sem erro
+- existem pelo menos 2-3 classes
+- nenhuma classe chama arquivo (open/json) E print juntas
+- a saída mostra o saldo "50.00" (100 - 30 - 20)

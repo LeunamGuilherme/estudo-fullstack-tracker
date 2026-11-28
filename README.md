@@ -50,8 +50,9 @@ enunciado/referência à esquerda, solução à direita, verificador
 automático + commit ao passar. O código salva sozinho a cada
 pausa na digitação (auto-save).
 
-Cada nível tem **4 questões** — cada uma com enunciado, solução
-e verificador próprios, e cada PASSOU vira um commit.
+Cada nível tem **4 questões** — cada uma com enunciado passo a
+passo (botão "enunciado" no editor), solução e verificador
+próprios, e cada PASSOU vira um commit.
 
 Trilha atual:
 

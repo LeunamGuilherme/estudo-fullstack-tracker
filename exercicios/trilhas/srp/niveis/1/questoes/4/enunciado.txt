@@ -1,0 +1,30 @@
+O QUE ESTÁ ACONTECENDO
+
+A classe Placar guarda os pontos de cada jogador E imprime o
+resultado na tela. São 2 responsabilidades em 1 classe só:
+
+  - marcar()  -> mexe nos DADOS (self.pontos, dicionário)
+  - imprimir() -> mexe na TELA (print)
+
+POR QUE É UM PROBLEMA
+
+A contagem de pontos (dicionário jogador -> pontos) é a REGRA
+do jogo. A forma de exibir o placar é só APRESENTAÇÃO. Se elas
+moram juntas, mudar o formato da tela pode quebrar a contagem —
+e testar a contagem sem imprimir fica impossível.
+
+PASSO A PASSO
+
+1. Deixe Placar só com os dados: marcar pontos por jogador e
+   expor o placar total. Sem print.
+2. Crie uma classe nova (ex: TelaFinal) que RECEBE o placar e
+   imprime formatado.
+3. Na demo: marque os pontos e peça pra tela imprimir.
+4. Clique em "Rodar testes".
+
+O QUE O VERIFICADOR CHECA
+
+- seu código compila e roda sem erro
+- existem pelo menos 2 classes definidas
+- nenhuma classe guarda estado E imprime ao mesmo tempo
+- a saída mostra o total "23" (ana 10 + ana 5 + leo 8)

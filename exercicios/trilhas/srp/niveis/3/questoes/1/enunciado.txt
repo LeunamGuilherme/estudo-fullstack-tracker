@@ -1,0 +1,37 @@
+O QUE ESTÁ ACONTECENDO
+
+Dessa vez é diferente: o código JÁ está refatorado. Existem 3
+classes, cada uma com um papel:
+
+  - Sessao          -> só os dados de uma sessão
+  - RepositorioJson -> só salva/carrega do arquivo
+  - Relatorio       -> só imprime
+
+SUA MISSÃO é adicionar features novas sem ESTRAGAR a separação:
+
+  1. no relatório: a média de minutos + o tema com mais minutos
+  2. salvar "resumo.txt" contendo o total
+
+POR QUE É UM DESAFIO
+
+A tentação é colocar tudo dentro de Relatorio: calcular a média
+(cálculo), escrever resumo.txt (arquivo) e imprimir (tela). Aí
+você recria a god class de novo — 3 responsabilidades em 1.
+
+PASSO A PASSO
+
+1. Pergunte: "calcular média/máximo" é responsabilidade de
+   quem? Talvez uma classe de estatísticas — ou os próprios
+   dados.
+2. "Escrever resumo.txt" é arquivo — mora no repositório ou
+   numa classe de arquivo, NÃO na que imprime.
+3. "Imprimir" continua sendo do Relatorio — ele só RECEBE os
+   números calculados por outro.
+4. Clique em "Rodar testes".
+
+O QUE O VERIFICADOR CHECA
+
+- seu código compila e roda sem erro
+- saída mostra o total "120" e a média
+- resumo.txt é criado com "120" dentro
+- nenhuma classe chama arquivo E print juntas (o erro clássico)

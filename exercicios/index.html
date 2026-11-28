@@ -93,6 +93,34 @@
   .c-decorator { color: #d2a8ff }
   .c-func      { color: #d2a8ff }
 
+  /* modal do enunciado */
+  #modal {
+    position: fixed; inset: 0; z-index: 20;
+    background: rgba(1, 4, 9, .75); display: none;
+    align-items: center; justify-content: center; padding: 24px;
+  }
+  #modal.open { display: flex }
+  #modal .box {
+    background: #161b22; border: 1px solid #30363d; border-radius: 12px;
+    max-width: 680px; width: 100%; max-height: 82vh;
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 16px 48px rgba(0,0,0,.5);
+  }
+  #modal .head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; border-bottom: 1px solid #30363d;
+  }
+  #modal .head h3 { font-size: 14px; color: #79c0ff; font-weight: 600 }
+  #modal .close {
+    background: none; border: 0; color: #8b949e; font-size: 20px;
+    cursor: pointer; padding: 0 6px; line-height: 1;
+  }
+  #modal .close:hover { color: #e6edf3 }
+  #modal pre {
+    padding: 18px 22px; overflow: auto; white-space: pre-wrap;
+    font: 13.5px/1.65 ui-monospace, Consolas, monospace; color: #c9d1d9;
+  }
+
   /* saída colorida */
   #output {
     max-height: 200px; min-height: 60px; overflow: auto; white-space: pre-wrap;
@@ -111,6 +139,7 @@
   <nav id="trilhas"></nav>
   <nav id="tabs"></nav>
   <span id="save-status"></span>
+  <button class="secondary" id="btn-enunciado">enunciado</button>
   <button class="secondary" id="btn-save">Salvar (Ctrl+S)</button>
   <button id="btn-run">Rodar testes</button>
 </header>
@@ -130,6 +159,15 @@
   </div>
 </main>
 <pre id="output">Escolha a trilha e o nível, edite à direita e aperte "Rodar testes".</pre>
+<div id="modal">
+  <div class="box">
+    <div class="head">
+      <h3>enunciado — passo a passo</h3>
+      <button class="close" id="modal-close" title="fechar">×</button>
+    </div>
+    <pre id="modal-text"></pre>
+  </div>
+</div>
 <script>
   const code = document.getElementById("code");
   const hl = document.getElementById("hl");
@@ -358,6 +396,26 @@
   }
   document.getElementById("btn-save").onclick = save;
   document.getElementById("btn-run").onclick = run;
+
+  // ---- enunciado: modal com explicação passo a passo ----
+  const modal = document.getElementById("modal");
+  const modalText = document.getElementById("modal-text");
+
+  async function openEnunciado() {
+    if (!trilha) return;
+    const r = await fetch(
+      `/trilha/${trilha}/nivel/${nivel}/questao/${questao}/enunciado`);
+    modalText.textContent = r.ok
+      ? await r.text()
+      : "esta questão ainda não tem enunciado.";
+    modal.classList.add("open");
+  }
+  function closeModal() { modal.classList.remove("open"); }
+
+  document.getElementById("btn-enunciado").onclick = openEnunciado;
+  document.getElementById("modal-close").onclick = closeModal;
+  modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 
   loadTrilhas();
 </script>

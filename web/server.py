@@ -271,15 +271,16 @@ class Handler(BaseHTTPRequestHandler):
             } for q in questoes_do_nivel(nivel)])
             return
 
-        # /trilha/<t>/nivel/<n>/questao/<q>/referencia|solucao
+        # /trilha/<t>/nivel/<n>/questao/<q>/referencia|solucao|enunciado
         if (len(parts) == 7 and parts[0] == "trilha" and parts[2] == "nivel"
                 and parts[4] == "questao"
-                and parts[6] in ("referencia", "solucao")):
+                and parts[6] in ("referencia", "solucao", "enunciado")):
             trilhas = carregar_trilhas()
             trilha = _trilha(trilhas, parts[1])
             nivel = _nivel(trilha, parts[3]) if trilha else None
             questao = _questao(nivel, parts[5]) if nivel else None
-            arquivo = questao["pasta"] / f"{parts[6]}.py" if questao else None
+            ext = "txt" if parts[6] == "enunciado" else "py"
+            arquivo = questao["pasta"] / f"{parts[6]}.{ext}" if questao else None
             if arquivo and arquivo.exists():
                 self._send(arquivo.read_text(encoding="utf-8"))
             else:

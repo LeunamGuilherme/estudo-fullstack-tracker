@@ -1,0 +1,31 @@
+O QUE ESTÁ ACONTECENDO
+
+A classe ContadorDeHoras acumula minutos de estudo E imprime o
+resumo na tela. São 2 responsabilidades em 1 classe só:
+
+  - adicionar()  -> mexe nos DADOS (self.minutos)
+  - resumo()     -> mexe na TELA (print)
+
+POR QUE É UM PROBLEMA
+
+Se amanhã você quiser mostrar o resumo de outro jeito (num
+arquivo, em HTML, com outro formato), vai ter que mexer na mesma
+classe que cuida dos dados — e pode quebrar a lógica sem querer.
+O SRP diz: cada classe deve ter UM motivo pra mudar.
+
+PASSO A PASSO
+
+1. Mantenha a classe ContadorDeHoras, mas tire o print dela.
+   Ela vira "só dados": guarda minutos, soma, expõe o total.
+2. Crie uma classe nova, por exemplo Relatorio, com um método
+   que RECEBE o total e imprime formatado.
+3. Na demo (if __name__), conecte as duas: o contador acumula,
+   o relatório imprime o que o contador calculou.
+4. Clique em "Rodar testes".
+
+O QUE O VERIFICADOR CHECA
+
+- seu código compila e roda sem erro
+- existem pelo menos 2 classes definidas
+- nenhuma classe guarda estado (self.algo) E imprime ao mesmo tempo
+- a saída mostra "2h00" (60 + 30 + 30 minutos)
