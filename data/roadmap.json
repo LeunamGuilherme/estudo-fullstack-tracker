@@ -1,0 +1,22 @@
+{
+  "topics": [
+    { "id": 1, "title": "Sintaxe, variáveis e tipos", "phase": "Fundamentos de Python", "status": "concluido" },
+    { "id": 2, "title": "Condicionais e loops", "phase": "Fundamentos de Python", "status": "concluido" },
+    { "id": 3, "title": "Funções e escopo", "phase": "Fundamentos de Python", "status": "concluido" },
+    { "id": 4, "title": "Listas, dicts e comprehensions", "phase": "Fundamentos de Python", "status": "concluido" },
+    { "id": 5, "title": "Classes e objetos", "phase": "POO", "status": "em_andamento" },
+    { "id": 6, "title": "Encapsulamento e propriedades", "phase": "POO" },
+    { "id": 7, "title": "Herança e polimorfismo", "phase": "POO" },
+    { "id": 8, "title": "Dunder methods e dataclasses", "phase": "POO" },
+    { "id": 9, "title": "Git e GitHub", "phase": "Ferramentas" },
+    { "id": 10, "title": "SQL e modelagem de dados", "phase": "Banco de dados" },
+    { "id": 11, "title": "SQLite/PostgreSQL com Python", "phase": "Banco de dados" },
+    { "id": 12, "title": "APIs REST (FastAPI ou Flask)", "phase": "Back-end" },
+    { "id": 13, "title": "Autenticação e segurança básica", "phase": "Back-end" },
+    { "id": 14, "title": "HTML e CSS", "phase": "Front-end" },
+    { "id": 15, "title": "JavaScript", "phase": "Front-end" },
+    { "id": 16, "title": "Framework front-end (React/Vue)", "phase": "Front-end" },
+    { "id": 17, "title": "Testes com pytest", "phase": "Qualidade" },
+    { "id": 18, "title": "Deploy (Docker, nuvem)", "phase": "Deploy" }
+  ]
+}
