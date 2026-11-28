@@ -42,7 +42,21 @@
   .brand b { color: var(--accent) }
   .brand span { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 8px }
 
+  .tabs { display: flex; gap: 4px }
+  .tab {
+    background: none; border: 0; color: var(--muted); font: inherit;
+    font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 9px;
+    cursor: pointer; transition: color .15s, background .15s;
+  }
+  .tab:hover { color: var(--text) }
+  .tab.active { background: var(--accent-soft); color: var(--accent) }
+
   main { max-width: 900px; margin: 0 auto; padding: 28px 24px 60px }
+  main.wide { max-width: 1500px; padding-bottom: 24px }
+  .lab-frame {
+    width: 100%; height: calc(100vh - 140px); min-height: 480px;
+    border: 1px solid var(--border); border-radius: 14px; background: #0d1117;
+  }
 
   /* stats */
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 34px }
@@ -143,6 +157,10 @@
 <body>
 <header>
   <button class="brand" onclick="home()" title="voltar ao roadmap"><b>evolve</b><span>tracker de evolução</span></button>
+  <nav class="tabs">
+    <button id="tab-roadmap" class="tab active" onclick="home()">roadmap</button>
+    <button id="tab-lab" class="tab" onclick="openLab()">laboratório de código</button>
+  </nav>
 </header>
 <main>
   <div class="stats" id="stats"></div>
@@ -152,11 +170,25 @@
 <script>
   const view = document.getElementById("view");
   const stats = document.getElementById("stats");
+  const main = document.querySelector("main");
   const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   const LABEL = { pendente: "pendente", em_andamento: "em andamento", concluido: "concluído" };
   const hm = m => `${Math.floor(m/60)}h${String(m%60).padStart(2,"0")}`;
 
+  function setTab(name) {
+    document.getElementById("tab-roadmap").classList.toggle("active", name === "roadmap");
+    document.getElementById("tab-lab").classList.toggle("active", name === "lab");
+    stats.style.display = name === "roadmap" ? "" : "none";
+    main.classList.toggle("wide", name === "lab");
+  }
+
+  window.openLab = function() {
+    setTab("lab");
+    view.innerHTML = '<iframe class="lab-frame" src="/lab" title="laboratório de código"></iframe>';
+  };
+
   async function home() {
+    setTab("roadmap");
     const data = await (await fetch("/api/roadmap")).json();
     const s = data.stats;
     const pct = Math.round(s.progress * 100);

@@ -39,19 +39,17 @@ Página inicial com todas as fases do roadmap. Clicando num módulo
 abre a página dele: sessões, datas das lições e anotações (dá pra
 concluir lição e salvar anotação por lá também).
 
-## Exercícios
+A aba **Laboratório de Código** abre o ambiente de exercícios
+direto no dashboard (também acessível em `/lab`).
 
-```bash
-python exercicios/server.py   # http://localhost:8000
-```
+## Exercícios (Laboratório de Código)
 
-Ambiente de exercícios em trilhas com níveis: enunciado/referência
-à esquerda, solução à direita, verificador automático + commit ao
-passar. Trilhas atuais:
+O laboratório roda dentro do dashboard (`web/server.py`) — não
+precisa de servidor separado. Editor em trilhas com níveis:
+enunciado/referência à esquerda, solução à direita, verificador
+automático + commit ao passar. Trilhas atuais:
 
 - **srp** — responsabilidade única (3 níveis)
-- **leetcode** — lógica estilo LeetCode: FizzBuzz, Two Sum,
-  parênteses válidos (3 níveis)
 - **backend** — API com Flask: primeira API, CRUD de tarefas,
   login com JWT (3 níveis) — dependências: `pip install flask pyjwt`
 
