@@ -24,7 +24,7 @@ LIBERAR_TODOS = True
 # projeto). Não altera o git config da máquina — a identidade vai junto
 # em cada commit via `git -c`.
 GIT_AUTOR_NOME = "LeunamGuilherme"
-GIT_AUTOR_EMAIL = "LeunamGuilherme@users.noreply.github.com"
+GIT_AUTOR_EMAIL = "guileunam2@hotmail.com"
 
 
 def carregar_niveis() -> list[dict]:
