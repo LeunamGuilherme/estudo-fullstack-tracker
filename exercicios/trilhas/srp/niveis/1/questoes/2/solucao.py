@@ -1,13 +1,13 @@
-# Questão — Boletim escolar
+# GABARITO — Boletim escolar
 #
-# A classe do painel esquerdo guarda as notas E imprime o boletim.
-# Separe em 2 classes: uma guarda e calcula, outra só imprime.
+# O que mudou em relação à god class:
+#   - BoletimEscolar PERDEU o imprimir(). Ficou só a lógica:
+#     guardar notas e calcular a média.
+#   - Relatorio é NOVA: recebe o boletim pronto e só imprime.
 #
-# Sugestão:
-#   - BoletimEscolar -> guarda notas e calcula a média (sem print)
-#   - Relatorio      -> recebe o boletim e imprime formatado
-#
-# A demo abaixo precisa imprimir o boletim com a média 8.2.
+# Detalhe importante: aqui o Relatorio recebe o BOLETIM inteiro
+# (não só a média) porque precisa listar cada nota. Mesmo assim,
+# ele continua só lendo — nunca altera os dados.
 
 
 class BoletimEscolar:
@@ -18,13 +18,19 @@ class BoletimEscolar:
         self.notas.append(nota)
 
     def media(self):
+        # o cálculo mora junto dos dados — é a responsabilidade
+        # natural desta classe
         return sum(self.notas) / len(self.notas)
 
-    def imprimir(self):
+
+class Relatorio:
+    def imprimir(self, boletim):
+        # só LÊ boletim.notas e boletim.media() — nenhum self.x
+        # guardando estado aqui, nenhuma regra de negócio
         print("=== BOLETIM ===")
-        for n in self.notas:
+        for n in boletim.notas:
             print(f"nota: {n}")
-        print(f"média: {self.media():.1f}")
+        print(f"média: {boletim.media():.1f}")
 
 
 if __name__ == "__main__":
@@ -32,4 +38,4 @@ if __name__ == "__main__":
     b.adicionar(7)
     b.adicionar(9)
     b.adicionar(8.5)
-    b.imprimir()
+    Relatorio().imprimir(b)
