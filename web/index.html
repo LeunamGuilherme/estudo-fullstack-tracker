@@ -3,341 +3,2272 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>evolve — tracker</title>
+<title>evolve — tracker full-stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0e1116;
-    --surface: #151a23;
-    --surface-2: #1a202c;
-    --border: #242b38;
-    --text: #e8ebf0;
-    --muted: #8a93a5;
-    --accent: #7c8aff;
-    --accent-soft: #7c8aff22;
-    --green: #4ade80;
-    --green-soft: #4ade8022;
-    --amber: #fbbf24;
-    --amber-soft: #fbbf2422;
-    --mono: "Cascadia Code", Consolas, monospace;
-  }
-  * { box-sizing: border-box; margin: 0 }
-  body {
-    font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
-    background: var(--bg); color: var(--text); min-height: 100vh;
-    -webkit-font-smoothing: antialiased;
+    --bg: #000000;
+    --text: #ffffff;
+    --text-soft: rgba(255, 255, 255, 0.80);
+    --muted: rgba(255, 255, 255, 0.52);
+    --subtle: rgba(255, 255, 255, 0.34);
+
+    /* Liquid Glass / iPhone Mirrored Monochrome Tokens */
+    --glass-bg: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.13) 0%,
+      rgba(255, 255, 255, 0.045) 38%,
+      rgba(255, 255, 255, 0.018) 64%,
+      rgba(255, 255, 255, 0.065) 100%
+    );
+    --glass-bg-hover: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.19) 0%,
+      rgba(255, 255, 255, 0.07) 38%,
+      rgba(255, 255, 255, 0.03) 64%,
+      rgba(255, 255, 255, 0.10) 100%
+    );
+    --glass-hero: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.06) 35%,
+      rgba(255, 255, 255, 0.02) 62%,
+      rgba(255, 255, 255, 0.09) 100%
+    );
+    --glass-well: rgba(255, 255, 255, 0.04);
+    --glass-pill: rgba(255, 255, 255, 0.08);
+
+    --border: rgba(255, 255, 255, 0.13);
+    --border-strong: rgba(255, 255, 255, 0.28);
+
+    /* Specular rim highlights (top/left catchlight + deep shadow) */
+    --shadow-glass:
+      0 20px 48px rgba(0, 0, 0, 0.78),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.38),
+      inset 1px 0 0 0 rgba(255, 255, 255, 0.13),
+      inset 0 -1px 0 0 rgba(255, 255, 255, 0.05);
+
+    --shadow-glass-hover:
+      0 24px 56px rgba(0, 0, 0, 0.88),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.58),
+      inset 1px 0 0 0 rgba(255, 255, 255, 0.20),
+      inset 0 -1px 0 0 rgba(255, 255, 255, 0.08);
+
+    --blur: blur(30px) saturate(160%);
+
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI Variable", system-ui, sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    --radius-sm: 14px;
+    --radius: 22px;
+    --radius-lg: 28px;
   }
 
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  button:focus { outline: none; }
+  :focus-visible { outline: 1.5px solid rgba(255, 255, 255, 0.55); outline-offset: 2px; }
+
+  html { scroll-behavior: smooth; color-scheme: dark; }
+
+  body {
+    font-family: var(--sans);
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Studio monochrome light field behind glass so frosted panels mirror & refract light */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 68% 420px at 18% -60px, rgba(255, 255, 255, 0.16), transparent 68%),
+      radial-gradient(ellipse 55% 380px at 86% 6%, rgba(255, 255, 255, 0.09), transparent 65%),
+      radial-gradient(ellipse 60% 480px at 50% 52%, rgba(255, 255, 255, 0.045), transparent 72%),
+      radial-gradient(ellipse 50% 340px at 15% 88%, rgba(255, 255, 255, 0.05), transparent 70%),
+      #000000;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.32); }
+
+  /* Header — iOS Frosted Bar */
   header {
-    position: sticky; top: 0; z-index: 10;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 16px 28px; background: #0e1116dd; backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: linear-gradient(180deg, rgba(18, 18, 20, 0.72) 0%, rgba(8, 8, 10, 0.58) 100%);
+    backdrop-filter: blur(32px) saturate(180%);
+    -webkit-backdrop-filter: blur(32px) saturate(180%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  }
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 13px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
   }
   .brand {
-    font-size: 19px; font-weight: 700; letter-spacing: -.02em;
-    background: none; border: 0; color: var(--text); font-family: inherit;
-    cursor: pointer; padding: 0; transition: opacity .15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: none;
+    border: 0;
+    color: var(--text);
+    font-family: inherit;
+    cursor: pointer;
+    padding: 4px 0;
+    transition: transform .18s ease, opacity .18s ease;
   }
-  .brand:hover { opacity: .75 }
-  .brand b { color: var(--accent) }
-  .brand span { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 8px }
+  .brand:hover { opacity: .88; transform: translateY(-1px); }
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: linear-gradient(145deg, #ffffff 0%, #dcdcdc 46%, #9a9a9a 100%);
+    display: grid;
+    place-items: center;
+    box-shadow:
+      0 6px 18px rgba(255, 255, 255, 0.16),
+      inset 0 1px 1px #ffffff,
+      inset 0 -1px 2px rgba(0, 0, 0, 0.35);
+    color: #000000;
+    flex-shrink: 0;
+  }
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.12;
+  }
+  .brand-title {
+    font-size: 18.5px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    color: #ffffff;
+  }
+  .brand-sub {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.01em;
+  }
 
-  .tabs { display: flex; gap: 4px }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* Dynamic Island / iOS Capsule Nav */
+  .tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.055);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 24px rgba(0, 0, 0, 0.45);
+    padding: 4px;
+    border-radius: 999px;
+  }
   .tab {
-    background: none; border: 0; color: var(--muted); font: inherit;
-    font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 9px;
-    cursor: pointer; transition: color .15s, background .15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: none;
+    border: 0;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 15px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .2s cubic-bezier(.22, 1, .36, 1);
   }
-  .tab:hover { color: var(--text) }
-  .tab.active { background: var(--accent-soft); color: var(--accent) }
-
-  main { max-width: 900px; margin: 0 auto; padding: 28px 24px 60px }
-  main.wide { max-width: 1500px; padding-bottom: 24px }
-  .lab-frame {
-    width: 100%; height: calc(100vh - 140px); min-height: 480px;
-    border: 1px solid var(--border); border-radius: 14px; background: #0d1117;
+  .tab:hover { color: #ffffff; }
+  .tab.active {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.09) 100%);
+    color: #ffffff;
+    box-shadow:
+      0 4px 12px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.50),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .tab.active svg { color: #ffffff; }
+  .tab-pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #000000;
   }
 
-  /* stats */
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 34px }
-  @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr) } }
+  .btn-quick-log {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: linear-gradient(180deg, #ffffff 0%, #dcdcdc 100%);
+    color: #000000;
+    border: 0;
+    padding: 8.5px 17px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    box-shadow:
+      0 6px 22px rgba(255, 255, 255, 0.18),
+      inset 0 1px 0 #ffffff;
+    transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
+  }
+  .btn-quick-log:hover {
+    filter: brightness(1.04);
+    transform: translateY(-1px);
+    box-shadow:
+      0 10px 28px rgba(255, 255, 255, 0.26),
+      inset 0 1px 0 #ffffff;
+  }
+
+  /* Layout */
+  main {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 30px 24px 72px;
+  }
+
+  /* Buttons — iOS Liquid Capsules */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 9.5px 18px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: all .18s cubic-bezier(.22, 1, .36, 1);
+    white-space: nowrap;
+  }
+  .btn:disabled { opacity: 0.38; cursor: not-allowed; transform: none !important; }
+
+  .btn-primary {
+    background: linear-gradient(180deg, #ffffff 0%, #dedede 100%);
+    color: #000000;
+    font-weight: 700;
+    box-shadow:
+      0 6px 20px rgba(255, 255, 255, 0.16),
+      inset 0 1px 0 #ffffff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 26px rgba(255, 255, 255, 0.25), inset 0 1px 0 #ffffff;
+  }
+
+  .btn-soft, .btn-success {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 4px 14px rgba(0, 0, 0, 0.4);
+  }
+  .btn-soft:hover:not(:disabled), .btn-success:hover:not(:disabled) {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.10) 100%);
+    border-color: rgba(255, 255, 255, 0.38);
+    transform: translateY(-1px);
+  }
+
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.055);
+    color: var(--text-soft);
+    border-color: var(--border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.11);
+  }
+
+  /* Shared Mirrored Glass Surface Mixin */
+  .focus-banner,
+  .stat,
+  .card,
+  .topic-hero,
+  .panel,
+  .topic-create-bar,
+  .deck-card,
+  .fface,
+  .modal {
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    box-shadow: var(--shadow-glass);
+  }
+
+  /* Hero Focus Banner — Mirrored Glass Showcase */
+  .focus-banner {
+    position: relative;
+    overflow: hidden;
+    background: var(--glass-hero);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: var(--radius-lg);
+    padding: 26px 30px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  /* Diagonal iPhone screen mirror reflection sweep */
+  .focus-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(118deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 34%, transparent 46%),
+      radial-gradient(circle at 90% 18%, rgba(255, 255, 255, 0.14), transparent 52%);
+    pointer-events: none;
+  }
+  .focus-left {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-width: 0;
+  }
+  .focus-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-soft);
+    margin-bottom: 9px;
+  }
+  .pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 10px #ffffff, 0 0 0 4px rgba(255, 255, 255, 0.16);
+  }
+  .focus-title {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 6px;
+    color: #ffffff;
+  }
+  .focus-next {
+    font-size: 13.5px;
+    color: var(--text-soft);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+  }
+  .focus-next strong {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    flex-shrink: 0;
+  }
+  .focus-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .focus-right {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-shrink: 0;
+  }
+  .ring-wrap {
+    position: relative;
+    width: 86px;
+    height: 86px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.06), transparent 70%);
+  }
+  .ring-wrap svg {
+    transform: rotate(-90deg);
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.28));
+  }
+  .ring-label {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.1;
+  }
+  .ring-label b {
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  /* KPI Stats Grid */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+  @media (max-width: 880px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .focus-banner { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 540px) {
+    .stats { grid-template-columns: 1fr; }
+    .header-inner { padding: 12px 16px; }
+    main { padding: 20px 16px 60px; }
+  }
+
   .stat {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 14px; padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+    background: var(--glass-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 19px 21px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease, background .2s ease;
   }
-  .stat .k { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px }
-  .stat .v { font-family: var(--mono); font-size: 19px; font-weight: 600 }
-  .stat .v small { font-size: 12px; color: var(--muted); font-weight: 400 }
-  .pbar { height: 5px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin-top: 9px }
-  .pbar i { display: block; height: 100%; border-radius: 3px; background: var(--accent) }
+  .stat::before,
+  .card::before,
+  .deck-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, transparent 46%);
+    pointer-events: none;
+  }
+  .stat:hover {
+    background: var(--glass-bg-hover);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-glass-hover);
+    transform: translateY(-1px);
+  }
+  .stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .stat .k {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--muted);
+  }
+  .stat-icon {
+    width: 31px;
+    height: 31px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  }
+  .stat .v {
+    font-family: var(--mono);
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: #ffffff;
+  }
+  .stat .sub-v {
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
 
-  /* fases + cards */
-  .phase { margin-bottom: 30px }
+  /* Liquid White Progress Bar */
+  .pbar {
+    height: 6px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.09);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+  }
+  .pbar i {
+    display: block;
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.55), #ffffff);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
+    transition: width .35s cubic-bezier(.22, 1, .36, 1);
+  }
+  .pbar.is-done i {
+    background: #ffffff;
+    box-shadow: 0 0 14px rgba(255, 255, 255, 0.65);
+  }
+
+  /* Toolbar: Filters & Search */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 26px;
+    flex-wrap: wrap;
+  }
+  .filters {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.055);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    color: var(--muted);
+    padding: 7.5px 14px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .16s ease;
+  }
+  .chip:hover { color: #ffffff; border-color: var(--border-strong); background: rgba(255, 255, 255, 0.1); }
+  .chip.active {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: #000000;
+    box-shadow: 0 4px 16px rgba(255, 255, 255, 0.2);
+  }
+  .chip small {
+    font-family: var(--mono);
+    font-size: 11px;
+    opacity: 0.75;
+  }
+
+  .search-box {
+    position: relative;
+    flex: 1;
+    max-width: 310px;
+    min-width: 210px;
+  }
+  .search-box svg {
+    position: absolute;
+    z-index: 2;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .search-box input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    padding: 8.5px 14px 8.5px 37px;
+    color: #ffffff;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+  }
+  .search-box input::placeholder { color: var(--subtle); }
+  .search-box input:focus {
+    background: rgba(255, 255, 255, 0.10);
+    border-color: rgba(255, 255, 255, 0.42);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+
+  /* Phases + Module Cards */
+  .phase { margin-bottom: 36px; }
   .phase-head {
-    display: flex; align-items: baseline; justify-content: space-between;
-    margin-bottom: 12px; padding: 0 2px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
   }
-  .phase-head h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--muted) }
-  .phase-head span { font-family: var(--mono); font-size: 12px; color: var(--muted) }
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px }
+  .phase-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .phase-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-soft);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .phase-head h2 {
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: #ffffff;
+  }
+  .phase-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .phase-mini-bar {
+    width: 64px;
+    height: 5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.10);
+    overflow: hidden;
+  }
+  .phase-mini-bar i {
+    display: block;
+    height: 100%;
+    background: #ffffff;
+    border-radius: 99px;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 15px;
+  }
   .card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 14px; padding: 16px; cursor: pointer;
-    transition: border-color .15s, transform .15s;
+    position: relative;
+    overflow: hidden;
+    background: var(--glass-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 15px;
+    transition: transform .2s cubic-bezier(.22, 1, .36, 1), border-color .2s ease, background .2s ease, box-shadow .2s ease;
   }
-  .card:hover { border-color: var(--accent); transform: translateY(-1px) }
-  .card .t { font-size: 14.5px; font-weight: 550; line-height: 1.35; margin-bottom: 10px }
-  .card .row { display: flex; align-items: center; justify-content: space-between; font-size: 12px }
-  .card .n { font-family: var(--mono); color: var(--muted) }
+  .card:hover {
+    background: var(--glass-bg-hover);
+    border-color: rgba(255, 255, 255, 0.32);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-glass-hover);
+  }
+  .card.status-concluido {
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+  .card.status-em_andamento {
+    border-color: rgba(255, 255, 255, 0.28);
+  }
 
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .mod-id {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .card .t {
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+    color: #ffffff;
+  }
+  .card-preview {
+    font-size: 12.5px;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.45;
+  }
+  .card-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+  }
+  .card .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+  .card .n {
+    font-family: var(--mono);
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .card .pct {
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--text-soft);
+    font-size: 12px;
+  }
+
+  /* Monochrome Status Badges */
   .badge {
-    font-size: 11px; font-weight: 600; padding: 3px 10px;
-    border-radius: 20px; letter-spacing: .02em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3.5px 10.5px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
   }
-  .b-pendente { background: var(--surface-2); color: var(--muted) }
-  .b-em_andamento { background: var(--amber-soft); color: var(--amber) }
-  .b-concluido { background: var(--green-soft); color: var(--green) }
+  .badge::before {
+    content: "";
+    width: 5.5px;
+    height: 5.5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .b-pendente {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    color: var(--muted);
+  }
+  .b-em_andamento {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.30);
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  .b-em_andamento::before {
+    box-shadow: 0 0 8px #ffffff;
+  }
+  .b-concluido {
+    background: #ffffff;
+    color: #000000;
+    box-shadow: 0 2px 10px rgba(255, 255, 255, 0.22);
+  }
 
-  /* página do módulo */
+  /* Detail / Subpages */
   .back {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: none; border: 0; color: var(--accent); cursor: pointer;
-    font: inherit; font-size: 13px; padding: 0; margin-bottom: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    color: var(--text-soft);
+    cursor: pointer;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 14px;
+    margin-bottom: 18px;
+    transition: all .16s ease;
   }
-  .back:hover { text-decoration: underline }
-  .detail h2 { font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 8px }
-  .detail .sub { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; margin-bottom: 24px }
-  .detail .sub .n { font-family: var(--mono) }
-
-  .actions { margin-bottom: 26px }
-  button.act {
-    background: var(--accent); border: 0; color: #0e1116; font-weight: 600;
-    padding: 9px 18px; border-radius: 10px; cursor: pointer; font: inherit; font-size: 13px;
-    transition: filter .15s;
+  .back:hover {
+    color: #ffffff;
+    border-color: var(--border-strong);
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateX(-2px);
   }
-  button.act:hover { filter: brightness(1.12) }
 
-  .section-t { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-bottom: 10px }
+  .topic-hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--glass-hero);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    border-radius: var(--radius-lg);
+    padding: 26px 28px;
+    margin-bottom: 24px;
+  }
+  .topic-hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .topic-hero h2 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin: 8px 0 10px;
+  }
+  .topic-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .topic-meta .mono-tag {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    padding: 3px 10px;
+    border-radius: 999px;
+    color: #ffffff;
+  }
+  .topic-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+  }
 
-  .checks { margin-bottom: 30px; display: flex; flex-direction: column; gap: 4px }
+  .panel {
+    background: var(--glass-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 22px;
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .section-t {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--muted);
+  }
+
+  /* Checklist */
+  .checks {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
   .checks .item {
-    display: flex; gap: 12px; align-items: flex-start;
-    padding: 11px 14px; border-radius: 10px; cursor: pointer;
-    font-size: 14px; line-height: 1.45; transition: background .15s;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 13px 16px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1.45;
+    transition: all .16s ease;
   }
-  .checks .item:hover { background: var(--surface-2) }
+  .checks .item:hover {
+    background: rgba(255, 255, 255, 0.085);
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+  .checks .item.done {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.18);
+  }
   .checks .box {
-    width: 19px; height: 19px; border-radius: 50%; flex: none; margin-top: 1px;
-    border: 2px solid #3a4152; display: grid; place-items: center;
-    font-size: 11px; color: transparent; transition: all .15s;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    flex: none;
+    border: 1.8px solid rgba(255, 255, 255, 0.34);
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    color: transparent;
+    transition: all .16s ease;
   }
-  .checks .done .box { background: var(--green); border-color: var(--green); color: #0e1116; font-weight: 700 }
-  .checks .done .tt { color: var(--muted) }
-  .checks .idate { font-family: var(--mono); color: var(--muted); font-size: 11px; margin-left: auto; padding-top: 3px; white-space: nowrap }
+  .checks .item:hover .box { border-color: #ffffff; }
+  .checks .done .box {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: #000000;
+    font-weight: 800;
+    box-shadow: 0 2px 10px rgba(255, 255, 255, 0.28);
+  }
+  .checks .idx {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--subtle);
+    min-width: 24px;
+  }
+  .checks .tt { flex: 1; color: #ffffff; font-weight: 500; }
+  .checks .done .tt {
+    color: var(--muted);
+    text-decoration: line-through;
+    text-decoration-color: rgba(255, 255, 255, 0.35);
+  }
+  .checks .idate {
+    font-family: var(--mono);
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
 
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px }
-  @media (max-width: 720px) { .cols { grid-template-columns: 1fr } }
+  /* Two-column layout */
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 820px) { .cols { grid-template-columns: 1fr; } }
+
+  /* Forms */
+  input.f-in, select.f-in, textarea.f-in {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+    color: #ffffff;
+    border: 1px solid var(--border);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    border-radius: 14px;
+    padding: 11px 14px;
+    font: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+  }
+  select.f-in option {
+    background: #0d0d0f;
+    color: #ffffff;
+  }
+  input.f-in::placeholder, textarea.f-in::placeholder { color: var(--subtle); }
+  textarea.f-in {
+    resize: vertical;
+    min-height: 88px;
+    line-height: 1.5;
+  }
+  input.f-in:focus, select.f-in:focus, textarea.f-in:focus {
+    background: rgba(255, 255, 255, 0.085);
+    border-color: rgba(255, 255, 255, 0.42);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.10);
+  }
+
+  .preset-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .preset-btn {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--border);
+    color: var(--text-soft);
+    cursor: pointer;
+    transition: all .14s ease;
+  }
+  .preset-btn:hover, .preset-btn.active {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: #000000;
+    font-weight: 700;
+  }
+
+  .feed-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+    max-height: 420px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
   .item-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; font-size: 13px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    border-radius: 15px;
+    padding: 13px 15px;
+    font-size: 13.5px;
   }
-  .item-card .d { font-family: var(--mono); color: var(--accent); font-size: 11px; margin-bottom: 5px }
-  .empty { color: #4a5161; font-size: 13px; font-style: italic; padding: 8px 0 }
-  textarea {
-    width: 100%; background: var(--surface); color: var(--text);
-    border: 1px solid var(--border); border-radius: 10px;
-    padding: 12px 14px; font: inherit; font-size: 14px;
-    resize: vertical; min-height: 72px; margin-bottom: 10px; outline: none;
+  .item-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
   }
-  textarea:focus { border-color: var(--accent) }
-  #msg { font-size: 13px; margin-top: 8px; min-height: 18px }
-  #msg.ok { color: var(--green) } #msg.err { color: #f87171 }
+  .item-card .d {
+    font-family: var(--mono);
+    color: var(--text-soft);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .item-card .dur {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: #000000;
+    background: #ffffff;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .item-card .topic-pill {
+    display: inline-block;
+    font-size: 11px;
+    color: var(--text-soft);
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .item-card .body-txt {
+    color: var(--text-soft);
+    white-space: pre-wrap;
+    line-height: 1.5;
+  }
 
-  /* bizuário — flashcards */
-  input.f-in {
-    width: 100%; background: var(--surface); color: var(--text);
-    border: 1px solid var(--border); border-radius: 10px;
-    padding: 10px 14px; font: inherit; font-size: 14px;
-    margin-bottom: 10px; outline: none;
+  .empty {
+    text-align: center;
+    color: var(--subtle);
+    font-size: 13px;
+    padding: 26px 16px;
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
   }
-  input.f-in:focus { border-color: var(--accent) }
+
+  .msg { font-size: 12.5px; margin-top: 8px; min-height: 18px; }
+  .msg.ok { color: #ffffff; }
+  .msg.err { color: rgba(255, 255, 255, 0.78); font-weight: 600; }
+
+  /* Bizuário — Flashcards */
+  .page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .page-header h2 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 4px;
+  }
+  .page-header p { color: var(--muted); font-size: 14px; }
+
+  .topic-create-bar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: var(--glass-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 24px;
+  }
+  .topic-create-bar input { flex: 1; }
+
+  .deck-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--glass-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    cursor: pointer;
+    transition: all .2s cubic-bezier(.22, 1, .36, 1);
+  }
+  .deck-card:hover {
+    background: var(--glass-bg-hover);
+    border-color: var(--border-strong);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-glass-hover);
+  }
+  .deck-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.05));
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+  }
+  .deck-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+  }
+
   .fcards {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-    gap: 14px; margin-bottom: 30px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
   }
-  .fcard { perspective: 1200px; height: 230px; cursor: pointer }
+  .fcard {
+    perspective: 1400px;
+    height: 260px;
+    cursor: pointer;
+  }
   .fcard .inner {
-    position: relative; width: 100%; height: 100%;
-    transition: transform .45s; transform-style: preserve-3d;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform .52s cubic-bezier(.22, 1, .36, 1);
+    transform-style: preserve-3d;
   }
-  .fcard.flip .inner { transform: rotateY(180deg) }
+  .fcard.flip .inner { transform: rotateY(180deg); }
   .fface {
-    position: absolute; inset: 0; backface-visibility: hidden;
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 14px; padding: 18px;
-    display: flex; flex-direction: column; overflow: hidden;
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--glass-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: border-color .18s ease, box-shadow .18s ease;
   }
-  .fface.back { transform: rotateY(180deg); background: var(--surface-2); border-color: var(--accent) }
-  .fface .ft { font-size: 15px; font-weight: 600; line-height: 1.4 }
-  .fface .hint { margin-top: auto; padding-top: 10px; font-size: 11px; color: var(--muted) }
+  .fcard:hover .fface {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-glass-hover);
+  }
+  .fface.back {
+    transform: rotateY(180deg);
+    background: linear-gradient(145deg, rgba(28, 28, 32, 0.92), rgba(10, 10, 12, 0.95));
+    border-color: rgba(255, 255, 255, 0.30);
+  }
+  .fface-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .fcard-num {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text-soft);
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 2.5px 9px;
+    border-radius: 999px;
+  }
+  .fcard-num.solid {
+    background: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+  }
+  .fcard-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .icon-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    color: var(--text-soft);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-family: var(--sans);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .14s ease;
+  }
+  .icon-btn:hover { color: #000000; background: #ffffff; border-color: #ffffff; }
+
+  .fface .ft {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #ffffff;
+  }
+  .fface .hint {
+    margin-top: auto;
+    padding-top: 12px;
+    font-size: 11.5px;
+    color: var(--subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
   .fface .fb {
-    font-family: var(--mono); font-size: 11.5px; line-height: 1.55;
-    white-space: pre-wrap; overflow: auto; flex: 1; color: #d7dce5;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow: auto;
+    flex: 1;
+    color: rgba(255, 255, 255, 0.90);
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 12px;
   }
-  .review-wrap { display: flex; flex-direction: column; align-items: center }
-  .fcard.big { width: 100%; max-width: 640px; height: 400px }
-  .fcard.big .fb { font-size: 13px }
+
+  /* Review Mode */
+  .review-wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .fcard.big { width: 100%; height: 420px; }
+  .fcard.big .ft { font-size: 21px; margin-top: 12px; }
+  .fcard.big .fb { font-size: 13px; padding: 16px; }
+  .rev-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
   .rev-nav {
-    display: flex; align-items: center; gap: 14px; margin-top: 18px;
-    font-family: var(--mono); font-size: 13px; color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-soft);
   }
-  .rev-nav button {
-    background: var(--surface); border: 1px solid var(--border); color: var(--text);
-    padding: 8px 16px; border-radius: 9px; cursor: pointer; font: inherit; font-size: 13px;
-    transition: border-color .15s;
+  kbd {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: var(--text-soft);
   }
-  .rev-nav button:hover { border-color: var(--accent) }
-  .topic-row { display: flex; gap: 10px; align-items: center; margin-bottom: 26px }
-  .topic-row input { flex: 1; max-width: 340px; margin-bottom: 0 }
+
+  /* Modal (Quick Study Session) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    display: none;
+    place-items: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: grid; }
+  .modal {
+    width: 100%;
+    max-width: 460px;
+    background: linear-gradient(145deg, rgba(32, 32, 36, 0.86), rgba(12, 12, 14, 0.92));
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: var(--radius-lg);
+    padding: 26px;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .modal-head h3 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 100;
+    background: rgba(28, 28, 32, 0.85);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    color: #ffffff;
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all .22s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
 </style>
 </head>
 <body>
+
 <header>
-  <button class="brand" onclick="home()" title="voltar ao roadmap"><b>evolve</b><span>tracker de evolução</span></button>
-  <nav class="tabs">
-    <button id="tab-roadmap" class="tab active" onclick="home()">roadmap</button>
-    <button id="tab-bizu" class="tab" onclick="openBizuario()">bizuário</button>
-    <button id="tab-lab" class="tab" onclick="openLab()">laboratório de código</button>
-  </nav>
+  <div class="header-inner">
+    <button class="brand" onclick="home()" title="Voltar ao Roadmap">
+      <span class="brand-logo">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+          <polyline points="16 7 22 7 22 13"></polyline>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-title">evolve</span>
+        <span class="brand-sub">tracker full-stack</span>
+      </span>
+    </button>
+
+    <div class="header-right">
+      <nav class="tabs">
+        <button id="tab-roadmap" class="tab active" onclick="home()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          Roadmap
+        </button>
+        <button id="tab-activity" class="tab" onclick="openActivity()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+          Diário
+        </button>
+        <button id="tab-bizu" class="tab" onclick="openBizuario()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Bizuário
+          <span class="tab-pill" id="bizu-count" style="display:none">0</span>
+        </button>
+      </nav>
+
+      <button class="btn-quick-log" onclick="openSessionModal()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Registrar estudo
+      </button>
+    </div>
+  </div>
 </header>
+
 <main>
+  <div id="hero-area"></div>
   <div class="stats" id="stats"></div>
   <div id="view"></div>
 </main>
 
+<!-- Quick Session Modal -->
+<div class="modal-backdrop" id="session-modal" onclick="if(event.target===this)closeSessionModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Registrar sessão de estudo</h3>
+      <button class="icon-btn" onclick="closeSessionModal()">✕</button>
+    </div>
+    <div class="field">
+      <label>Tempo estudado (minutos)</label>
+      <div class="preset-row">
+        <button type="button" class="preset-btn" onclick="setModalMin(25)">25m</button>
+        <button type="button" class="preset-btn" onclick="setModalMin(45)">45m</button>
+        <button type="button" class="preset-btn" onclick="setModalMin(60)">60m</button>
+        <button type="button" class="preset-btn" onclick="setModalMin(90)">90m</button>
+        <button type="button" class="preset-btn" onclick="setModalMin(120)">120m</button>
+      </div>
+      <input type="number" min="1" class="f-in" id="m-minutes" value="45" placeholder="Ex.: 60">
+    </div>
+    <div class="field">
+      <label>Módulo relacionado</label>
+      <select class="f-in" id="m-topic"></select>
+    </div>
+    <div class="field">
+      <label>O que você praticou ou aprendeu?</label>
+      <textarea class="f-in" id="m-note" placeholder="Ex.: Refatorei classes aplicando SRP e composição..."></textarea>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:8px;">
+      <button class="btn btn-ghost" onclick="closeSessionModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="submitSessionModal()">Salvar sessão</button>
+    </div>
+    <div class="msg" id="m-msg"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
   const view = document.getElementById("view");
-  const stats = document.getElementById("stats");
-  const main = document.querySelector("main");
-  const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-  const LABEL = { pendente: "pendente", em_andamento: "em andamento", concluido: "concluído" };
-  const hm = m => `${Math.floor(m/60)}h${String(m%60).padStart(2,"0")}`;
+  const statsEl = document.getElementById("stats");
+  const heroArea = document.getElementById("hero-area");
 
-  function setTab(name) {
-    document.getElementById("tab-roadmap").classList.toggle("active", name === "roadmap");
-    document.getElementById("tab-bizu").classList.toggle("active", name === "bizu");
-    document.getElementById("tab-lab").classList.toggle("active", name === "lab");
-    stats.style.display = name === "roadmap" ? "" : "none";
-    main.classList.toggle("wide", name === "lab");
+  const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const LABEL = { pendente: "Pendente", em_andamento: "Em andamento", concluido: "Concluído" };
+  const hm = m => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`;
+  const pad2 = n => String(n).padStart(2, "0");
+
+  let roadmapCache = null;
+  let activeFilter = "all";
+  let searchQuery = "";
+  let currentView = "roadmap";
+  let currentTopicId = null;
+  let rev = null;
+
+  function showToast(text) {
+    const t = document.getElementById("toast");
+    t.textContent = text;
+    t.classList.add("show");
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => t.classList.remove("show"), 2600);
   }
 
-  window.openLab = function() {
-    setTab("lab");
-    view.innerHTML = '<iframe class="lab-frame" src="/lab" title="laboratório de código"></iframe>';
-  };
+  function setTab(name, resetScroll = true) {
+    const changed = currentView !== name;
+    currentView = name;
+    document.getElementById("tab-roadmap").classList.toggle("active", name === "roadmap");
+    document.getElementById("tab-activity").classList.toggle("active", name === "activity");
+    document.getElementById("tab-bizu").classList.toggle("active", name === "bizu");
+    const showRoadmapHeader = name === "roadmap";
+    statsEl.style.display = showRoadmapHeader ? "" : "none";
+    heroArea.style.display = showRoadmapHeader ? "" : "none";
+    if (name !== "bizu-review") rev = null;
+    if (changed && resetScroll) window.scrollTo(0, 0);
+  }
 
-  // ---------- bizuário (flashcards) ----------
-  let rev = { list: [], i: 0, flipped: false };
-
-  window.openBizuario = async function() {
-    setTab("bizu");
-    const topicos = await (await fetch("/api/bizus")).json();
-    view.innerHTML = `
-      <div class="detail">
-        <h2>bizuário</h2>
-        <div class="sub"><span>seus flashcards de estudo — escolhe um tema e vira as cartas</span></div>
-        <div class="topic-row">
-          <input class="f-in" id="ntopic" placeholder="novo tema (ex.: comandos sql, git...)">
-          <button class="act" onclick="novoTopico()">criar tema</button>
-        </div>
-        <div class="cards">
-          ${topicos.length ? topicos.map(t => `
-            <div class="card" onclick="openTopico('${t.id}')">
-              <div class="t">${esc(t.nome)}</div>
-              <div class="row"><span class="n">${t.total} bizu${t.total === 1 ? "" : "s"}</span></div>
-            </div>`).join("")
-            : '<div class="empty">nenhum tema ainda — cria o primeiro aí em cima</div>'}
+  function ringSvg(pct) {
+    const r = 34;
+    const c = 2 * Math.PI * r;
+    const off = c - (pct / 100) * c;
+    return `
+      <div class="ring-wrap">
+        <svg width="86" height="86" viewBox="0 0 86 86">
+          <circle cx="43" cy="43" r="${r}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="6.5"></circle>
+          <circle cx="43" cy="43" r="${r}" fill="none" stroke="#ffffff" stroke-width="6.5"
+            stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"></circle>
+        </svg>
+        <div class="ring-label">
+          <b>${pct}%</b>
         </div>
       </div>`;
+  }
+
+  function updateBizuBadge(count) {
+    const badge = document.getElementById("bizu-count");
+    if (count > 0) {
+      badge.textContent = count;
+      badge.style.display = "";
+    } else {
+      badge.style.display = "none";
+    }
+  }
+
+  // ---------- Modal de Sessão Rápida ----------
+  window.setModalMin = function(m) {
+    document.getElementById("m-minutes").value = m;
+    document.querySelectorAll("#session-modal .preset-btn").forEach(b => {
+      b.classList.toggle("active", b.textContent === m + "m");
+    });
   };
 
-  const fcard = (b, big = "") => `
-    <div class="fcard ${big}" onclick="this.classList.toggle('flip')">
-      <div class="inner">
-        <div class="fface">
-          <div class="ft">${esc(b.titulo)}</div>
-          <div class="hint">clique pra virar →</div>
+  window.openSessionModal = async function(preselectTopicId = null) {
+    if (!roadmapCache) {
+      roadmapCache = await (await fetch("/api/roadmap")).json();
+    }
+    const sel = document.getElementById("m-topic");
+    const allTopics = roadmapCache.phases.flatMap(p => p.topics);
+    const defaultId = preselectTopicId || currentTopicId || (roadmapCache.focus ? roadmapCache.focus.id : "");
+    sel.innerHTML = `<option value="">Estudo geral (sem módulo específico)</option>` +
+      allTopics.map(t => `<option value="${t.id}" ${Number(defaultId) === t.id ? "selected" : ""}>#${pad2(t.id)} · ${esc(t.title)}</option>`).join("");
+    document.getElementById("m-note").value = "";
+    document.getElementById("m-msg").textContent = "";
+    document.getElementById("session-modal").classList.add("open");
+  };
+
+  window.closeSessionModal = function() {
+    document.getElementById("session-modal").classList.remove("open");
+  };
+
+  window.submitSessionModal = async function() {
+    const minutes = Number(document.getElementById("m-minutes").value);
+    const topic_id = document.getElementById("m-topic").value || null;
+    const note = document.getElementById("m-note").value;
+    const msg = document.getElementById("m-msg");
+
+    const r = await fetch("/api/session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ minutes, topic_id, note }),
+    });
+    if (!r.ok) {
+      msg.className = "msg err";
+      msg.textContent = await r.text();
+      return;
+    }
+    closeSessionModal();
+    showToast(`Sessão de ${minutes} min registrada!`);
+    if (currentTopicId) openTopic(currentTopicId);
+    else if (currentView === "activity") openActivity();
+    else home();
+  };
+
+  // ---------- Roadmap ----------
+  async function home() {
+    currentTopicId = null;
+    setTab("roadmap");
+    const data = await (await fetch("/api/roadmap")).json();
+    roadmapCache = data;
+    const s = data.stats;
+    updateBizuBadge(s.bizus_total);
+
+    const pct = Math.round(s.progress * 100);
+    const f = data.focus;
+
+    if (f) {
+      const fpct = f.lessons_total ? Math.round((f.lessons_done / f.lessons_total) * 100) : 0;
+      const isGeneric = f.next_lesson && /^Lição \d+$/i.test(f.next_lesson);
+      heroArea.innerHTML = `
+        <div class="focus-banner">
+          <div class="focus-left">
+            <div class="focus-eyebrow">
+              <span class="pulse-dot"></span>
+              ${f.status === "em_andamento" ? "Foco atual · Em andamento" : "Próximo módulo sugerido"} · ${esc(f.phase)}
+            </div>
+            <div class="focus-title">#${pad2(f.id)} ${esc(f.title)}</div>
+            <div class="focus-next">
+              <strong>Próximo passo:</strong>
+              <span>${esc(isGeneric ? `Concluir ${f.next_lesson} (${f.lessons_done}/${f.lessons_total} feitas)` : (f.next_lesson || "Módulo pronto para revisão"))}</span>
+            </div>
+            <div class="focus-actions">
+              <button class="btn btn-primary" onclick="openTopic(${f.id})">Continuar módulo →</button>
+              <button class="btn btn-soft" onclick="quickTickFocus(${f.id})">+1 lição concluída</button>
+            </div>
+          </div>
+          <div class="focus-right">
+            ${ringSvg(fpct)}
+          </div>
+        </div>`;
+    } else {
+      heroArea.innerHTML = "";
+    }
+
+    const pendingCount = s.modules_total - s.modules_done - s.modules_in_progress;
+
+    statsEl.innerHTML = `
+      <div class="stat">
+        <div class="stat-top">
+          <span class="k">Progresso Geral</span>
+          <span class="stat-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </span>
         </div>
-        <div class="fface back">
-          <div class="fb">${esc(b.conteudo)}</div>
-          <div class="hint">← clique pra voltar</div>
+        <div class="v">${pct}%</div>
+        <div class="pbar ${pct === 100 ? "is-done" : ""}"><i style="width:${pct}%"></i></div>
+        <div class="sub-v"><span>${s.lessons_done} de ${s.lessons_total} lições</span></div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-top">
+          <span class="k">Módulos</span>
+          <span class="stat-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>
+          </span>
+        </div>
+        <div class="v">${s.modules_done}<span style="color:var(--muted);font-size:16px;font-weight:500">/${s.modules_total}</span></div>
+        <div class="sub-v">
+          <span>${s.modules_in_progress} ativo${s.modules_in_progress === 1 ? "" : "s"} · ${pendingCount} pendente${pendingCount === 1 ? "" : "s"}</span>
         </div>
       </div>
-    </div>`;
+
+      <div class="stat">
+        <div class="stat-top">
+          <span class="k">Estudo Acumulado</span>
+          <span class="stat-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </span>
+        </div>
+        <div class="v">${hm(s.total_minutes)}</div>
+        <div class="sub-v"><span>${s.sessions} sess${s.sessions === 1 ? "ão registrada" : "ões registradas"}</span></div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-top">
+          <span class="k">Esta Semana</span>
+          <span class="stat-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </span>
+        </div>
+        <div class="v">${hm(s.week_minutes)}</div>
+        <div class="sub-v"><span>${s.notes} anotaç${s.notes === 1 ? "ão" : "ões"} no diário</span></div>
+      </div>`;
+
+    renderRoadmapPhases();
+  }
+
+  function renderRoadmapPhases() {
+    const data = roadmapCache;
+    if (!data) return;
+
+    const allTopics = data.phases.flatMap(p => p.topics);
+    const counts = {
+      all: allTopics.length,
+      em_andamento: allTopics.filter(t => t.status === "em_andamento").length,
+      pendente: allTopics.filter(t => t.status === "pendente").length,
+      concluido: allTopics.filter(t => t.status === "concluido").length,
+    };
+
+    const q = searchQuery.trim().toLowerCase();
+
+    const phasesHtml = data.phases.map((p, idx) => {
+      const doneInPhase = p.topics.filter(t => t.status === "concluido").length;
+      const phaseLessonsDone = p.topics.reduce((acc, t) => acc + t.lessons_done, 0);
+      const phaseLessonsTotal = p.topics.reduce((acc, t) => acc + t.lessons_total, 0);
+      const phasePct = phaseLessonsTotal ? Math.round((phaseLessonsDone / phaseLessonsTotal) * 100) : 0;
+
+      const filtered = p.topics.filter(t => {
+        if (activeFilter !== "all" && t.status !== activeFilter) return false;
+        if (!q) return true;
+        const inTitle = t.title.toLowerCase().includes(q) || p.name.toLowerCase().includes(q);
+        const inItems = (t.items || []).some(i => i.title.toLowerCase().includes(q));
+        return inTitle || inItems;
+      });
+
+      if (!filtered.length) return "";
+
+      return `
+        <section class="phase">
+          <div class="phase-head">
+            <div class="phase-title-group">
+              <span class="phase-num">FASE ${pad2(idx + 1)}</span>
+              <h2>${esc(p.name)}</h2>
+            </div>
+            <div class="phase-meta">
+              <div class="phase-mini-bar"><i style="width:${phasePct}%"></i></div>
+              <span>${doneInPhase}/${p.topics.length} módulos</span>
+            </div>
+          </div>
+          <div class="cards">
+            ${filtered.map(t => {
+              const pct = t.lessons_total ? Math.round((t.lessons_done / t.lessons_total) * 100) : 0;
+              const barCls = t.status === "concluido" ? "is-done" : "";
+              const hasCustomPreview = t.next_lesson && !/^Lição \d+$/i.test(t.next_lesson);
+              return `
+                <div class="card status-${t.status}" onclick="openTopic(${t.id})">
+                  <div>
+                    <div class="card-top" style="margin-bottom:10px">
+                      <span class="mod-id">#${pad2(t.id)}</span>
+                      <span class="badge b-${t.status}">${LABEL[t.status]}</span>
+                    </div>
+                    <div class="t">${esc(t.title)}</div>
+                    ${hasCustomPreview ? `<div class="card-preview" style="margin-top:8px">↳ ${esc(t.next_lesson)}</div>` : ""}
+                  </div>
+                  <div class="card-foot">
+                    <div class="row">
+                      <span class="n">${t.lessons_done}/${t.lessons_total} lições</span>
+                      <span class="pct">${pct}%</span>
+                    </div>
+                    <div class="pbar ${barCls}"><i style="width:${pct}%"></i></div>
+                  </div>
+                </div>`;
+            }).join("")}
+          </div>
+        </section>`;
+    }).join("");
+
+    view.innerHTML = `
+      <div class="toolbar">
+        <div class="filters">
+          <button class="chip ${activeFilter === "all" ? "active" : ""}" onclick="setFilter('all')">Todos <small>${counts.all}</small></button>
+          <button class="chip ${activeFilter === "em_andamento" ? "active" : ""}" onclick="setFilter('em_andamento')">Em andamento <small>${counts.em_andamento}</small></button>
+          <button class="chip ${activeFilter === "pendente" ? "active" : ""}" onclick="setFilter('pendente')">Pendentes <small>${counts.pendente}</small></button>
+          <button class="chip ${activeFilter === "concluido" ? "active" : ""}" onclick="setFilter('concluido')">Concluídos <small>${counts.concluido}</small></button>
+        </div>
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="roadmap-search" placeholder="Filtrar módulos ou tópicos..." value="${esc(searchQuery)}" oninput="onSearch(this.value)">
+        </div>
+      </div>
+      ${phasesHtml || '<div class="empty">Nenhum módulo encontrado para esse filtro.</div>'}
+    `;
+  }
+
+  window.setFilter = function(f) {
+    activeFilter = f;
+    renderRoadmapPhases();
+  };
+
+  window.onSearch = function(val) {
+    searchQuery = val;
+    const pos = document.getElementById("roadmap-search")?.selectionStart ?? val.length;
+    renderRoadmapPhases();
+    const inp = document.getElementById("roadmap-search");
+    if (inp) {
+      inp.focus();
+      inp.setSelectionRange(pos, pos);
+    }
+  };
+
+  window.quickTickFocus = async function(id) {
+    await fetch(`/api/topic/${id}/tick`, { method: "POST" });
+    showToast("+1 lição concluída!");
+    home();
+  };
+
+  // ---------- Página do Módulo ----------
+  window.openTopic = async function(id) {
+    const isNewTopic = currentTopicId !== id;
+    currentTopicId = id;
+    setTab("topic", isNewTopic);
+    if (isNewTopic) window.scrollTo(0, 0);
+    const t = await (await fetch(`/api/topic/${id}`)).json();
+    const pct = t.lessons_total ? Math.round((t.lessons_done / t.lessons_total) * 100) : 0;
+    const barCls = t.status === "concluido" ? "is-done" : "";
+
+    view.innerHTML = `
+      <button class="back" onclick="home()">← Voltar ao Roadmap</button>
+
+      <div class="topic-hero">
+        <div class="topic-hero-top">
+          <div style="flex:1; min-width:240px;">
+            <div class="topic-meta">
+              <span class="mono-tag">MÓDULO #${pad2(t.id)}</span>
+              <span>${esc(t.phase)}</span>
+              <span class="badge b-${t.status}">${LABEL[t.status]}</span>
+            </div>
+            <h2>${esc(t.title)}</h2>
+            <div class="topic-meta">
+              <span><strong>${t.lessons_done}/${t.lessons_total}</strong> lições concluídas</span>
+              <span>·</span>
+              <span><strong>${hm(t.total_minutes || 0)}</strong> estudadas neste módulo</span>
+            </div>
+            <div class="topic-actions">
+              <button class="btn btn-primary" onclick="tick(${t.id})" ${t.status === "concluido" ? "disabled" : ""}>+1 lição concluída</button>
+              ${t.status !== "concluido" ? `<button class="btn btn-soft" onclick="completeTopic(${t.id})">Concluir módulo inteiro</button>` : ""}
+              <button class="btn btn-ghost" onclick="openSessionModal(${t.id})">+ Registrar tempo de estudo</button>
+            </div>
+          </div>
+          ${ringSvg(pct)}
+        </div>
+        <div class="pbar ${barCls}"><i style="width:${pct}%"></i></div>
+      </div>
+
+      ${t.items.length ? `
+        <div class="panel">
+          <div class="section-head">
+            <span class="section-t">Checklist do módulo</span>
+            <span style="font-size:12px;color:var(--muted)">Clique em qualquer item para marcar ou desmarcar</span>
+          </div>
+          <div class="checks">
+            ${t.items.map((it, i) => `
+              <div class="item ${it.done ? "done" : ""}" onclick="toggleItem(${t.id}, ${i})">
+                <span class="box">${it.done ? "✓" : ""}</span>
+                <span class="idx">${pad2(i + 1)}</span>
+                <span class="tt">${esc(it.title)}</span>
+                ${it.done && it.date ? `<span class="idate">${esc(it.date)}</span>` : ""}
+              </div>`).join("")}
+          </div>
+        </div>` : ""}
+
+      <div class="cols">
+        <div class="panel" style="margin-bottom:0">
+          <div class="section-head">
+            <span class="section-t">Sessões de estudo</span>
+            <span style="font-family:var(--mono);font-size:12px;color:var(--muted)">${t.sessions.length} registro${t.sessions.length === 1 ? "" : "s"}</span>
+          </div>
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <input type="number" min="1" id="ts-min" class="f-in" style="max-width:110px" placeholder="Minutos" value="45">
+            <input type="text" id="ts-note" class="f-in" placeholder="Resumo rápido da sessão...">
+            <button class="btn btn-soft" onclick="addTopicSession(${t.id})">Registrar</button>
+          </div>
+          <div class="msg" id="ts-msg"></div>
+          <div class="feed-list">
+            ${t.sessions.length ? t.sessions.map(s => `
+              <div class="item-card">
+                <div class="item-card-head">
+                  <span class="d">${esc(s.date)}</span>
+                  <span class="dur">${s.minutes} min</span>
+                </div>
+                ${s.note ? `<div class="body-txt">${esc(s.note)}</div>` : '<div class="body-txt" style="color:var(--subtle)">Sessão registrada sem observações</div>'}
+              </div>`).join("")
+              : '<div class="empty">Nenhuma sessão neste módulo ainda. Registre seus minutos acima!</div>'}
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom:0">
+          <div class="section-head">
+            <span class="section-t">Anotações de aprendizado</span>
+            <span style="font-family:var(--mono);font-size:12px;color:var(--muted)">${t.notes.length} nota${t.notes.length === 1 ? "" : "s"}</span>
+          </div>
+          <textarea class="f-in" id="note" placeholder="O que você aprendeu ou destravou hoje nesse módulo?"></textarea>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+            <span class="msg" id="msg" style="margin-top:0"></span>
+            <button class="btn btn-primary" onclick="addNote(${t.id})">Salvar anotação</button>
+          </div>
+          <div class="feed-list">
+            ${t.notes.length ? t.notes.map(n => `
+              <div class="item-card">
+                <div class="item-card-head"><span class="d">${esc(n.date)}</span></div>
+                <div class="body-txt">${esc(n.text)}</div>
+              </div>`).join("")
+              : '<div class="empty">Nenhuma anotação salva ainda neste módulo.</div>'}
+          </div>
+        </div>
+      </div>
+    `;
+  };
+
+  window.tick = async function(id) {
+    await fetch(`/api/topic/${id}/tick`, { method: "POST" });
+    showToast("+1 lição concluída!");
+    openTopic(id);
+  };
+
+  window.completeTopic = async function(id) {
+    await fetch(`/api/topic/${id}/complete`, { method: "POST" });
+    showToast("Módulo concluído! Parabéns!");
+    openTopic(id);
+  };
+
+  window.toggleItem = async function(id, index) {
+    await fetch(`/api/topic/${id}/item/${index}/toggle`, { method: "POST" });
+    openTopic(id);
+  };
+
+  window.addTopicSession = async function(id) {
+    const minutes = Number(document.getElementById("ts-min").value);
+    const note = document.getElementById("ts-note").value;
+    const msg = document.getElementById("ts-msg");
+    const r = await fetch(`/api/topic/${id}/session`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ minutes, note }),
+    });
+    if (r.ok) {
+      showToast(`Sessão de ${minutes} min salva!`);
+      openTopic(id);
+    } else {
+      msg.className = "msg err";
+      msg.textContent = await r.text();
+    }
+  };
+
+  window.addNote = async function(id) {
+    const note = document.getElementById("note");
+    const msg = document.getElementById("msg");
+    const r = await fetch(`/api/topic/${id}/note`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: note.value }),
+    });
+    if (r.ok) {
+      showToast("Anotação salva!");
+      openTopic(id);
+    } else {
+      msg.className = "msg err";
+      msg.textContent = await r.text();
+    }
+  };
+
+  // ---------- Diário & Sessões ----------
+  window.openActivity = async function() {
+    currentTopicId = null;
+    setTab("activity");
+    const data = await (await fetch("/api/activity")).json();
+
+    view.innerHTML = `
+      <div class="page-header">
+        <div>
+          <h2>Diário & Histórico de Estudo</h2>
+          <p>Acompanhe todas as suas sessões cronometradas e anotações de evolução.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openSessionModal()">+ Nova sessão de estudo</button>
+      </div>
+
+      <div class="cols">
+        <div class="panel">
+          <div class="section-head">
+            <span class="section-t">Histórico de Sessões</span>
+            <span style="font-family:var(--mono);font-size:12px;color:var(--muted)">${data.sessions.length} sess${data.sessions.length === 1 ? "ão" : "ões"}</span>
+          </div>
+          <div class="feed-list" style="max-height:560px;margin-top:6px;">
+            ${data.sessions.length ? data.sessions.map(s => `
+              <div class="item-card">
+                <div class="item-card-head">
+                  <span class="d">${esc(s.date)}</span>
+                  <span class="dur">${s.minutes} min</span>
+                </div>
+                ${s.topic ? `<span class="topic-pill">${esc(s.topic)}</span>` : ""}
+                ${s.note ? `<div class="body-txt">${esc(s.note)}</div>` : ""}
+              </div>`).join("")
+              : '<div class="empty">Nenhuma sessão registrada ainda. Clique em "Registrar estudo" no topo para começar!</div>'}
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head">
+            <span class="section-t">Diário de Aprendizado</span>
+            <span style="font-family:var(--mono);font-size:12px;color:var(--muted)">${data.journal.length} anotaç${data.journal.length === 1 ? "ão" : "ões"}</span>
+          </div>
+          <select class="f-in" id="j-topic" style="margin-bottom:8px;">
+            <option value="">Nota geral (sem módulo específico)</option>
+            ${data.topics.map(t => `<option value="${t.id}">#${pad2(t.id)} · ${esc(t.title)}</option>`).join("")}
+          </select>
+          <textarea class="f-in" id="j-text" placeholder="Escreva um aprendizado, insight ou resumo do dia..."></textarea>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+            <span class="msg" id="j-msg" style="margin-top:0"></span>
+            <button class="btn btn-primary" onclick="addGeneralNote()">Publicar no diário</button>
+          </div>
+          <div class="feed-list" style="max-height:380px;">
+            ${data.journal.length ? data.journal.map(n => `
+              <div class="item-card">
+                <div class="item-card-head"><span class="d">${esc(n.date)}</span></div>
+                ${n.topic ? `<span class="topic-pill">${esc(n.topic)}</span>` : ""}
+                <div class="body-txt">${esc(n.text)}</div>
+              </div>`).join("")
+              : '<div class="empty">Seu diário ainda está vazio. Registre seu primeiro insight acima!</div>'}
+          </div>
+        </div>
+      </div>
+    `;
+  };
+
+  window.addGeneralNote = async function() {
+    const text = document.getElementById("j-text").value;
+    const topic_id = document.getElementById("j-topic").value || null;
+    const msg = document.getElementById("j-msg");
+    const r = await fetch("/api/note", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, topic_id }),
+    });
+    if (r.ok) {
+      showToast("Nota adicionada ao diário!");
+      openActivity();
+    } else {
+      msg.className = "msg err";
+      msg.textContent = await r.text();
+    }
+  };
+
+  // ---------- Bizuário (Flashcards) ----------
+  window.openBizuario = async function() {
+    currentTopicId = null;
+    setTab("bizu");
+    const topicos = await (await fetch("/api/bizus")).json();
+    const totalCards = topicos.reduce((a, t) => a + t.total, 0);
+    updateBizuBadge(totalCards);
+
+    view.innerHTML = `
+      <div class="page-header">
+        <div>
+          <h2>Bizuário de Estudo</h2>
+          <p>Seus decks de flashcards para revisão ativa de sintaxe, padrões e conceitos.</p>
+        </div>
+      </div>
+
+      <div class="topic-create-bar">
+        <input class="f-in" id="ntopic" placeholder="Criar novo deck de estudo (ex.: Comandos SQL, Git, Docker...)" onkeydown="if(event.key==='Enter')novoTopico()">
+        <button class="btn btn-primary" onclick="novoTopico()">+ Criar deck</button>
+      </div>
+
+      <div class="cards">
+        ${topicos.length ? topicos.map(t => `
+          <div class="deck-card" onclick="openTopico('${esc(t.id)}')">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <div class="deck-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 8h10"/><path d="M7 12h6"/></svg>
+              </div>
+              <span class="tab-pill">${t.total} card${t.total === 1 ? "" : "s"}</span>
+            </div>
+            <div>
+              <div style="font-size:17px; font-weight:700; margin-bottom:4px;">${esc(t.nome)}</div>
+              <div style="font-size:12.5px; color:var(--muted);">Clique para abrir os cartões ou iniciar revisão</div>
+            </div>
+            <div class="deck-foot">
+              <span style="font-size:12px; color:var(--muted);">Abrir deck →</span>
+              ${t.total ? `<button class="btn btn-soft" style="padding:5px 14px;font-size:12px;" onclick="event.stopPropagation(); revisar('${esc(t.id)}')">▶ Revisar</button>` : ""}
+            </div>
+          </div>`).join("")
+          : '<div class="empty" style="grid-column:1/-1">Nenhum deck criado ainda — crie o primeiro no campo acima.</div>'}
+      </div>
+    `;
+  };
+
+  function renderFlashcard(topicoId, b, idx) {
+    return `
+      <div class="fcard" onclick="this.classList.toggle('flip')">
+        <div class="inner">
+          <div class="fface">
+            <div class="fface-top">
+              <span class="fcard-num">BIZU #${pad2(idx + 1)}</span>
+              <div class="fcard-actions">
+                <button class="icon-btn" title="Excluir cartão" onclick="event.stopPropagation(); deleteBizu('${esc(topicoId)}', ${b.id})">Excluir</button>
+              </div>
+            </div>
+            <div class="ft">${esc(b.titulo)}</div>
+            <div class="hint">
+              <span>Frente · Pergunta / Conceito</span>
+              <span style="color:#ffffff;font-weight:600">Virar cartão ↻</span>
+            </div>
+          </div>
+          <div class="fface back">
+            <div class="fface-top">
+              <span class="fcard-num solid">RESPOSTA / CÓDIGO</span>
+              <button class="icon-btn" onclick="event.stopPropagation(); copyBizu(${JSON.stringify(b.conteudo).replace(/"/g, "&quot;")})">Copiar</button>
+            </div>
+            <div class="fb">${esc(b.conteudo)}</div>
+            <div class="hint">
+              <span>${esc(b.titulo)}</span>
+              <span>← Voltar</span>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  window.copyBizu = function(text) {
+    navigator.clipboard?.writeText(text);
+    showToast("Conteúdo copiado!");
+  };
+
+  let currentDeckData = null;
 
   window.openTopico = async function(id) {
+    setTab("bizu");
+    window.scrollTo(0, 0);
     const t = await (await fetch(`/api/bizus/${id}`)).json();
+    currentDeckData = t;
+    renderDeckView("");
+  };
+
+  function renderDeckView(filterText) {
+    const t = currentDeckData;
+    if (!t) return;
+    const q = filterText.trim().toLowerCase();
+    const list = q
+      ? t.bizus.filter(b => b.titulo.toLowerCase().includes(q) || b.conteudo.toLowerCase().includes(q))
+      : t.bizus;
+
     view.innerHTML = `
-      <div class="detail">
-        <button class="back" onclick="openBizuario()">← todos os temas</button>
-        <h2>${esc(t.nome)}</h2>
-        <div class="sub"><span class="n">${t.bizus.length} bizu${t.bizus.length === 1 ? "" : "s"}</span></div>
-        <div class="actions">
-          <button class="act" onclick="revisar('${t.id}')" ${t.bizus.length ? "" : "disabled"}>▶ revisar um por um</button>
+      <button class="back" onclick="openBizuario()">← Todos os decks do Bizuário</button>
+
+      <div class="page-header">
+        <div>
+          <h2>${esc(t.nome)}</h2>
+          <p>${t.bizus.length} flashcard${t.bizus.length === 1 ? "" : "s"} neste deck · Clique em qualquer cartão para virar.</p>
         </div>
-        <div class="fcards">
-          ${t.bizus.map(b => fcard(b)).join("")}
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <div class="search-box" style="min-width:220px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="deck-search" placeholder="Buscar cartão..." value="${esc(filterText)}" oninput="onDeckSearch(this.value)">
+          </div>
+          <button class="btn btn-primary" onclick="revisar('${esc(t.id)}')" ${t.bizus.length ? "" : "disabled"}>▶ Modo Revisão (${t.bizus.length})</button>
         </div>
-        <div class="section-t">criar flashcard</div>
-        <input class="f-in" id="nb-titulo" placeholder="título / pergunta (frente do cartão)">
-        <textarea id="nb-conteudo" placeholder="explicação, código, bizu... (verso do cartão)"></textarea>
-        <button class="act" onclick="novoBizu('${t.id}')">adicionar bizu</button>
-        <div id="msg"></div>
-      </div>`;
+      </div>
+
+      <div class="fcards">
+        ${list.length ? list.map((b, idx) => renderFlashcard(t.id, b, idx)).join("")
+          : '<div class="empty" style="grid-column:1/-1">Nenhum flashcard encontrado.</div>'}
+      </div>
+
+      <div class="panel">
+        <div class="section-head">
+          <span class="section-t">Novo flashcard neste deck</span>
+        </div>
+        <div class="field">
+          <label>Frente do cartão (pergunta, comando ou conceito)</label>
+          <input class="f-in" id="nb-titulo" placeholder="Ex.: Como funciona list comprehension com filtro?">
+        </div>
+        <div class="field">
+          <label>Verso do cartão (explicação, código de exemplo ou bizu)</label>
+          <textarea class="f-in" id="nb-conteudo" style="font-family:var(--mono);min-height:110px" placeholder="pares = [x for x in numeros if x % 2 == 0]"></textarea>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="msg" id="msg" style="margin-top:0"></span>
+          <button class="btn btn-primary" onclick="novoBizu('${esc(t.id)}')">+ Adicionar flashcard</button>
+        </div>
+      </div>
+    `;
+  }
+
+  window.onDeckSearch = function(val) {
+    const pos = document.getElementById("deck-search")?.selectionStart ?? val.length;
+    renderDeckView(val);
+    const inp = document.getElementById("deck-search");
+    if (inp) {
+      inp.focus();
+      inp.setSelectionRange(pos, pos);
+    }
   };
 
   window.revisar = async function(id) {
+    setTab("bizu");
+    window.scrollTo(0, 0);
     const t = await (await fetch(`/api/bizus/${id}`)).json();
-    rev = { list: t.bizus, i: 0, flipped: false, topico: t.nome, id };
+    if (!t.bizus.length) return;
+    rev = { list: [...t.bizus], i: 0, flipped: false, topico: t.nome, id };
     renderRev();
   };
 
   function renderRev() {
+    if (!rev) return;
     const b = rev.list[rev.i];
+    const revPct = Math.round(((rev.i + 1) / rev.list.length) * 100);
     view.innerHTML = `
-      <div class="detail review-wrap">
-        <button class="back" style="align-self:flex-start" onclick="openTopico('${rev.id}')">← sair da revisão</button>
-        <div class="sub" style="margin-bottom:16px">${esc(rev.topico)}</div>
+      <div class="review-wrap">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+          <button class="back" style="margin-bottom:0" onclick="openTopico('${esc(rev.id)}')">← Sair da revisão</button>
+          <span style="font-size:13px; color:var(--muted); font-weight:600;">${esc(rev.topico)}</span>
+        </div>
+
+        <div class="pbar" style="margin-bottom:18px"><i style="width:${revPct}%"></i></div>
+
         <div class="fcard big ${rev.flipped ? "flip" : ""}" onclick="revFlip()">
           <div class="inner">
             <div class="fface">
-              <div class="ft" style="font-size:19px">${esc(b.titulo)}</div>
-              <div class="hint">clique pra virar →</div>
+              <div class="fface-top">
+                <span class="fcard-num">CARTÃO ${rev.i + 1} DE ${rev.list.length}</span>
+              </div>
+              <div class="ft">${esc(b.titulo)}</div>
+              <div class="hint">
+                <span>Pressione <kbd>Espaço</kbd> ou clique para revelar</span>
+                <span style="color:#ffffff;font-weight:600">Virar ↻</span>
+              </div>
             </div>
             <div class="fface back">
+              <div class="fface-top">
+                <span class="fcard-num solid">RESPOSTA</span>
+                <button class="icon-btn" onclick="event.stopPropagation(); copyBizu(${JSON.stringify(b.conteudo).replace(/"/g, "&quot;")})">Copiar</button>
+              </div>
               <div class="fb">${esc(b.conteudo)}</div>
-              <div class="hint">← clique pra voltar</div>
+              <div class="hint">
+                <span>${esc(b.titulo)}</span>
+                <span>Pressione <kbd>Espaço</kbd> para voltar</span>
+              </div>
             </div>
           </div>
         </div>
-        <div class="rev-nav">
-          <button onclick="revGo(-1)" ${rev.i === 0 ? "disabled" : ""}>←</button>
-          <span>${rev.i + 1} / ${rev.list.length}</span>
-          <button onclick="revGo(1)" ${rev.i === rev.list.length - 1 ? "disabled" : ""}>→</button>
-          <button onclick="revShuffle()">embaralhar</button>
+
+        <div class="rev-controls">
+          <div class="rev-nav">
+            <button class="btn btn-ghost" onclick="revGo(-1)" ${rev.i === 0 ? "disabled" : ""}>← Anterior</button>
+            <span style="padding:0 8px">${rev.i + 1} / ${rev.list.length}</span>
+            <button class="btn btn-primary" onclick="revGo(1)" ${rev.i === rev.list.length - 1 ? "disabled" : ""}>Próximo →</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="font-size:12px; color:var(--subtle)">Atalhos: <kbd>←</kbd> <kbd>→</kbd> <kbd>Espaço</kbd></span>
+            <button class="btn btn-soft" onclick="revShuffle()">Embaralhar</button>
+          </div>
         </div>
       </div>`;
   }
 
-  window.revFlip = () => { rev.flipped = !rev.flipped; renderRev(); };
-  window.revGo = (d) => { rev.i += d; rev.flipped = false; renderRev(); };
+  window.revFlip = () => { if (rev) { rev.flipped = !rev.flipped; renderRev(); } };
+  window.revGo = (d) => {
+    if (!rev) return;
+    const next = rev.i + d;
+    if (next < 0 || next >= rev.list.length) return;
+    rev.i = next;
+    rev.flipped = false;
+    renderRev();
+  };
   window.revShuffle = () => {
+    if (!rev) return;
     for (let i = rev.list.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [rev.list[i], rev.list[j]] = [rev.list[j], rev.list[i]];
     }
-    rev.i = 0; rev.flipped = false; renderRev();
+    rev.i = 0;
+    rev.flipped = false;
+    showToast("Cartões embaralhados!");
+    renderRev();
   };
+
+  document.addEventListener("keydown", (e) => {
+    if (!rev) return;
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+    if (e.code === "Space") { e.preventDefault(); revFlip(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); revGo(1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); revGo(-1); }
+  });
 
   window.novoTopico = async function() {
     const inp = document.getElementById("ntopic");
@@ -349,7 +2280,10 @@
     });
     if (r.ok) {
       const t = await r.json();
+      showToast(`Deck "${t.nome}" criado!`);
       openTopico(t.id);
+    } else {
+      showToast(await r.text());
     }
   };
 
@@ -362,120 +2296,24 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ titulo: titulo.value, conteudo: conteudo.value }),
     });
-    if (r.ok) { openTopico(id); }
-    else { msg.className = "err"; msg.textContent = await r.text(); }
+    if (r.ok) {
+      showToast("Flashcard adicionado!");
+      openTopico(id);
+    } else {
+      msg.className = "msg err";
+      msg.textContent = await r.text();
+    }
   };
 
-  async function home() {
-    setTab("roadmap");
-    const data = await (await fetch("/api/roadmap")).json();
-    const s = data.stats;
-    const pct = Math.round(s.progress * 100);
-    stats.innerHTML = `
-      <div class="stat"><div class="k">progresso</div>
-        <div class="v">${pct}% <small>${s.lessons_done}/${s.lessons_total} lições</small></div>
-        <div class="pbar"><i style="width:${pct}%"></i></div></div>
-      <div class="stat"><div class="k">módulos</div>
-        <div class="v">${s.modules_done}<small>/${s.modules_total} concluídos</small></div></div>
-      <div class="stat"><div class="k">estudo total</div>
-        <div class="v">${hm(s.total_minutes)} <small>${s.sessions} sessões</small></div></div>
-      <div class="stat"><div class="k">esta semana</div>
-        <div class="v">${hm(s.week_minutes)}</div></div>`;
-
-    view.innerHTML = data.phases.map(p => {
-      const done = p.topics.filter(t => t.status === "concluido").length;
-      return `
-      <section class="phase">
-        <div class="phase-head"><h2>${esc(p.name)}</h2><span>${done}/${p.topics.length}</span></div>
-        <div class="cards">${p.topics.map(t => {
-          const pct = t.lessons_total ? Math.round(t.lessons_done / t.lessons_total * 100) : 0;
-          return `
-          <div class="card" onclick="openTopic(${t.id})">
-            <div class="t">${esc(t.title)}</div>
-            <div class="row">
-              <span class="n">${t.lessons_done}/${t.lessons_total} lições</span>
-              <span class="badge b-${t.status}">${LABEL[t.status]}</span>
-            </div>
-            <div class="pbar"><i style="width:${pct}%"></i></div>
-          </div>`}).join("")}
-        </div>
-      </section>`}).join("");
-  }
-
-  window.openTopic = async function(id) {
-    const t = await (await fetch(`/api/topic/${id}`)).json();
-    const pct = t.lessons_total ? Math.round(t.lessons_done / t.lessons_total * 100) : 0;
-    view.innerHTML = `
-      <div class="detail">
-        <button class="back" onclick="home()">← voltar ao roadmap</button>
-        <h2>${esc(t.title)}</h2>
-        <div class="sub">
-          <span>${esc(t.phase)}</span>·
-          <span class="badge b-${t.status}">${LABEL[t.status]}</span>·
-          <span class="n">${t.lessons_done}/${t.lessons_total}</span>
-        </div>
-        <div class="pbar" style="margin:-10px 0 26px"><i style="width:${pct}%"></i></div>
-        <div class="actions">
-          <button class="act" onclick="tick(${t.id})">+1 lição concluída</button>
-        </div>
-        ${t.items.length ? `
-          <div class="section-t">checklist do módulo</div>
-          <div class="checks">
-            ${t.items.map((it, i) => `
-              <div class="item ${it.done ? "done" : ""}"
-                   onclick="toggleItem(${t.id}, ${i})"
-                   title="clique pra ${it.done ? "desmarcar" : "marcar"}">
-                <span class="box">${it.done ? "✓" : ""}</span>
-                <span class="tt">${esc(it.title)}</span>
-                ${it.done && it.date ? `<span class="idate">${esc(it.date)}</span>` : ""}
-              </div>`).join("")}
-          </div>` : ""}
-        <div class="cols">
-          <div>
-            <div class="section-t">sessões de estudo</div>
-            ${t.sessions.length ? t.sessions.map(s => `
-              <div class="item-card"><div class="d">${esc(s.date)} · ${s.minutes} min</div>
-                ${esc(s.note || "")}</div>`).join("")
-              : '<div class="empty">nenhuma sessão registrada — use python main.py log</div>'}
-            <div class="section-t" style="margin-top:20px">datas das lições</div>
-            ${t.lesson_dates.length ? t.lesson_dates.map((d, i) => `
-              <div class="item-card"><div class="d">${esc(d)}</div>lição ${i + 1} concluída</div>`).join("")
-              : '<div class="empty">sem datas registradas ainda</div>'}
-          </div>
-          <div>
-            <div class="section-t">anotações</div>
-            ${t.notes.length ? t.notes.map(n => `
-              <div class="item-card"><div class="d">${esc(n.date)}</div>${esc(n.text)}</div>`).join("")
-              : '<div class="empty">nenhuma anotação ainda</div>'}
-            <textarea id="note" placeholder="o que você aprendeu hoje nesse módulo?"></textarea>
-            <button class="act" onclick="addNote(${t.id})">salvar anotação</button>
-            <div id="msg"></div>
-          </div>
-        </div>
-      </div>`;
+  window.deleteBizu = async function(topicoId, bizuId) {
+    const r = await fetch(`/api/bizus/${topicoId}/delete/${bizuId}`, { method: "POST" });
+    if (r.ok) {
+      showToast("Flashcard removido.");
+      openTopico(topicoId);
+    }
   };
 
   window.home = home;
-  window.tick = async function(id) {
-    await fetch(`/api/topic/${id}/tick`, { method: "POST" });
-    openTopic(id);
-  };
-  window.toggleItem = async function(id, index) {
-    await fetch(`/api/topic/${id}/item/${index}/toggle`, { method: "POST" });
-    openTopic(id);
-  };
-  window.addNote = async function(id) {
-    const note = document.getElementById("note");
-    const msg = document.getElementById("msg");
-    const r = await fetch(`/api/topic/${id}/note`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: note.value }),
-    });
-    if (r.ok) { openTopic(id); }
-    else { msg.className = "err"; msg.textContent = await r.text(); }
-  };
-
   home();
 </script>
 </body>

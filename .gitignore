@@ -1,5 +1,4 @@
 __pycache__/
 *.pyc
 data/progress.json
-exercicios/progresso.json
 server.log

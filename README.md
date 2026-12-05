@@ -35,28 +35,9 @@ main.py
 python web/server.py   # http://localhost:8001
 ```
 
-Página inicial com todas as fases do roadmap. Clicando num módulo
-abre a página dele: sessões, datas das lições e anotações (dá pra
-concluir lição e salvar anotação por lá também).
+Página inicial com todas as fases do roadmap, foco atual e estatísticas. Clicando num módulo abre a página dele: checklist interativo, registro de sessões de estudo e anotações.
 
-A aba **Laboratório de Código** abre o ambiente de exercícios
-direto no dashboard (também acessível em `/lab`).
-
-## Exercícios (Laboratório de Código)
-
-O laboratório roda dentro do dashboard (`web/server.py`) — não
-precisa de servidor separado. Editor em trilhas com níveis:
-enunciado/referência à esquerda, solução à direita, verificador
-automático + commit ao passar. O código salva sozinho a cada
-pausa na digitação (auto-save).
-
-Cada nível tem **4 questões** — cada uma com enunciado passo a
-passo (botão "enunciado" no editor), solução e verificador
-próprios, e cada PASSOU vira um commit.
-
-Trilha atual:
-
-- **srp** — responsabilidade única (3 níveis × 4 questões)
+A aba **Bizuário** reúne seus flashcards de revisão divididos por temas.
 
 ## Evolução planejada
 
