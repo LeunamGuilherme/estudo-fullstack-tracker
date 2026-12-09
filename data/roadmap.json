@@ -35,7 +35,8 @@
           "done": false,
           "date": null
         }
-      ]
+      ],
+      "study_dates": []
     },
     {
       "id": 2,
@@ -67,7 +68,8 @@
           "done": false,
           "date": null
         }
-      ]
+      ],
+      "study_dates": []
     },
     {
       "id": 3,
@@ -99,7 +101,8 @@
           "done": false,
           "date": null
         }
-      ]
+      ],
+      "study_dates": []
     },
     {
       "id": 4,
@@ -151,7 +154,8 @@
           "done": false,
           "date": null
         }
-      ]
+      ],
+      "study_dates": []
     },
     {
       "id": 5,
@@ -188,7 +192,8 @@
           "done": false,
           "date": null
         }
-      ]
+      ],
+      "study_dates": []
     },
     {
       "id": 6,
@@ -220,7 +225,8 @@
           "done": false,
           "date": null
         }
-      ]
+      ],
+      "study_dates": []
     },
     {
       "id": 7,
@@ -252,7 +258,8 @@
           "done": true,
           "date": null
         }
-      ]
+      ],
+      "study_dates": []
     },
     {
       "id": 8,
@@ -281,15 +288,16 @@
         },
         {
           "title": "Refatorar uma classe que faz coisas demais aplicando responsabilidade única",
-          "done": false,
-          "date": null
+          "done": true,
+          "date": "2026-12-01"
         },
         {
           "title": "Explicar em voz alta cada letra do SOLID com um exemplo seu",
           "done": false,
           "date": null
         }
-      ]
+      ],
+      "study_dates": []
     },
     {
       "id": 9,
@@ -326,7 +334,8 @@
           "done": false,
           "date": null
         }
-      ]
+      ],
+      "study_dates": []
     },
     {
       "id": 10,
@@ -363,7 +372,8 @@
           "done": false,
           "date": null
         }
-      ]
+      ],
+      "study_dates": []
     },
     {
       "id": 11,
@@ -400,7 +410,8 @@
           "done": false,
           "date": null
         }
-      ]
+      ],
+      "study_dates": []
     },
     {
       "id": 12,
@@ -437,7 +448,8 @@
           "done": false,
           "date": null
         }
-      ]
+      ],
+      "study_dates": []
     },
     {
       "id": 13,
@@ -464,7 +476,8 @@
           "done": false,
           "date": null
         }
-      ]
+      ],
+      "study_dates": []
     },
     {
       "id": 14,
@@ -496,7 +509,8 @@
           "done": false,
           "date": null
         }
-      ]
+      ],
+      "study_dates": []
     },
     {
       "id": 15,
@@ -533,7 +547,8 @@
           "done": false,
           "date": null
         }
-      ]
+      ],
+      "study_dates": []
     }
   ]
 }

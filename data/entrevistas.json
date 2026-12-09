@@ -1,0 +1,107 @@
+{
+  "topicos": [
+    {
+      "id": "frameworks",
+      "nome": "Frameworks",
+      "bizus": [
+        {
+          "id": 1,
+          "titulo": "O que é um framework?",
+          "conteudo": "Uma estrutura pronta que define como a aplicação é organizada e fornece componentes reutilizáveis (rotas, templates, ORM, autenticação).\n\nDiferença-chave: inversão de controle — é o framework que chama o SEU código, não o contrário.\n\nEx.: FastAPI, Django, Flask (Python), Express (Node), Spring (Java)."
+        },
+        {
+          "id": 2,
+          "titulo": "Qual a diferença entre framework e biblioteca?",
+          "conteudo": "Biblioteca: VOCÊ chama o código dela quando precisa (ex.: requests, lodash).\n\nFramework: ELE chama o seu código — você preenche os espaços que ele define (inversão de controle).\n\nEx.: no Flask você registra rotas e o Flask decide quando executá-las."
+        },
+        {
+          "id": 3,
+          "titulo": "O que é o padrão MVC?",
+          "conteudo": "Model: dados e regras de negócio (acesso ao banco).\nView: apresentação (HTML, JSON de resposta).\nController: recebe a requisição, orquestra Model e View.\n\nBenefício: separação de responsabilidades — cada camada muda independente.\nEx.: Django usa uma variação chamada MVT (Model-View-Template)."
+        },
+        {
+          "id": 4,
+          "titulo": "O que é middleware?",
+          "conteudo": "Camada que intercepta requisições/respostas ANTES de chegarem na rota (ou na saída).\n\nUsos comuns: autenticação, logging, CORS, compressão, tratamento de erros.\n\nEx.: no FastAPI/Express você encadeia middlewares que rodam em ordem para cada request."
+        },
+        {
+          "id": 5,
+          "titulo": "O que é ORM?",
+          "conteudo": "Object-Relational Mapping: traduz objetos do código para tabelas do banco, sem escrever SQL na mão.\n\nEx.: SQLAlchemy/Django ORM — uma classe User vira tabela, um objeto vira linha.\n\nPrós: produtividade, segurança (evita SQL injection).\nContras: queries complexas podem ficar ineficientes."
+        },
+        {
+          "id": 6,
+          "titulo": "O que é uma API RESTful?",
+          "conteudo": "API que segue os princípios REST:\n- recursos identificados por URL (/users/42)\n- verbos HTTP com semântica: GET lê, POST cria, PUT/PATCH atualiza, DELETE remove\n- stateless: cada requisição carrega tudo que precisa\n- respostas com status correto (200, 201, 404, 500)"
+        },
+        {
+          "id": 7,
+          "titulo": "Quais as vantagens e desvantagens de usar um framework?",
+          "conteudo": "Vantagens: velocidade de desenvolvimento, segurança embutida, comunidade, padrões testados.\n\nDesvantagens: curva de aprendizado, overhead de performance, dependência (vendor lock-in), mágica demais pode esconder o que acontece por baixo."
+        },
+        {
+          "id": 8,
+          "titulo": "Django, Flask e FastAPI — quando usar cada um?",
+          "conteudo": "Django: baterias incluídas (admin, ORM, auth) — apps grandes e completos.\n\nFlask: microframework minimalista — você monta o que precisa, bom pra aprender e apps pequenos.\n\nFastAPI: moderno, async nativo, validação automática com type hints e documentação OpenAPI gerada sozinha — APIs rápidas."
+        }
+      ]
+    },
+    {
+      "id": "http-apis",
+      "nome": "HTTP & APIs",
+      "bizus": [
+        {
+          "id": 1,
+          "titulo": "Quando usar 200, 201 e 204?",
+          "conteudo": "200: leituras (GET) ou atualizações que retornam o objeto atualizado.\n\n201: quando criar um novo recurso (POST) — idealmente devolvendo o novo registro e, se fizer sentido, o header Location.\n\n204: operação deu certo (ex.: DELETE) mas você não devolve nenhum JSON no corpo."
+        },
+        {
+          "id": 2,
+          "titulo": "Qual a diferença entre 400 e 422?",
+          "conteudo": "400: requisição malformada ou regra de negócio inválida.\n\n422: validação de schema/tipos falhou — o FastAPI usa 422 por padrão quando o Pydantic rejeita o payload.\n\nEx.: enviar texto onde era esperado um inteiro -> 422."
+        },
+        {
+          "id": 3,
+          "titulo": "Qual a diferença entre 401 e 403?",
+          "conteudo": "401 Unauthorized: \"quem é você?\" — não autenticado ou token inválido/ausente.\n\n403 Forbidden: \"eu sei quem você é, mas você não tem permissão pra isso\" — autenticado, porém sem autorização."
+        },
+        {
+          "id": 4,
+          "titulo": "Quando usar 404 e 409?",
+          "conteudo": "404: o recurso procurado não existe (ex.: buscar tópico ou sessão por ID inexistente).\n\n409: a requisição conflita com o estado atual (ex.: cadastrar item com identificador único já existente)."
+        }
+      ]
+    },
+    {
+      "id": "fastapi",
+      "nome": "FastAPI",
+      "bizus": [
+        {
+          "titulo": "Como você estruturaria uma API FastAPI pequena e limpa?",
+          "conteudo": "Separaria em camadas pequenas: main.py para rotas HTTP, schemas.py para validação Pydantic e service.py para regras de negócio/persistência.\n\nIsso deixa as rotas finas e facilita testar a lógica separadamente.",
+          "id": 1
+        },
+        {
+          "titulo": "O que acontece quando um payload falha na validação Pydantic?",
+          "conteudo": "O FastAPI interrompe a requisição antes da função da rota executar e devolve 422 Unprocessable Entity com detalhes dos campos inválidos.\n\nPor isso a validação de formato/tipo não precisa ficar espalhada nas rotas.",
+          "id": 2
+        },
+        {
+          "titulo": "Qual a diferença entre rota, schema e service?",
+          "conteudo": "Rota: conversa HTTP — recebe parâmetros, chama a lógica e define status.\nSchema: contrato de entrada/saída e validação.\nService: regra de negócio e acesso/persistência dos dados.",
+          "id": 3
+        },
+        {
+          "titulo": "Por que uma API deve retornar os status HTTP corretos?",
+          "conteudo": "Porque o status comunica o resultado sem depender só do corpo da resposta.\n\nEx.: 200 leitura ok, 201 recurso criado, 204 sucesso sem conteúdo, 404 recurso inexistente, 422 payload inválido.",
+          "id": 4
+        },
+        {
+          "titulo": "Por que PUT deve manter id e created_at?",
+          "conteudo": "Porque PUT atualiza os dados editáveis do recurso, não cria outro recurso.\n\nO id identifica qual item está sendo atualizado e created_at guarda quando ele foi criado; normalmente esses campos não devem ser sobrescritos pelo cliente.",
+          "id": 5
+        }
+      ]
+    }
+  ]
+}

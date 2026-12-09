@@ -32,7 +32,8 @@ def _topic_from(raw: dict) -> Topic:
             )
             for i in range(raw.get("lessons_total", 0))
         ]
-    return Topic(id=raw["id"], title=raw["title"], phase=raw["phase"], items=itens)
+    return Topic(id=raw["id"], title=raw["title"], phase=raw["phase"], items=itens,
+                 study_dates=raw.get("study_dates", []))
 
 
 class Storage(ABC):
@@ -82,6 +83,7 @@ class JsonStorage(Storage):
                     "title": t.title,
                     "phase": t.phase,
                     "items": t.items,
+                    "study_dates": t.study_dates,
                 }
                 for t in roadmap.topics
             ]

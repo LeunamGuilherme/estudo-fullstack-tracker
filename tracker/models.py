@@ -27,6 +27,7 @@ class Topic:
     title: str
     phase: str
     items: list[dict] = field(default_factory=list)
+    study_dates: list[str] = field(default_factory=list)
 
     @property
     def lessons_done(self) -> int:
@@ -59,6 +60,14 @@ class Topic:
         item = next((i for i in self.items if not i["done"]), None)
         if item is not None:
             self._mark(item, True)
+
+    def toggle_study_date(self, day: str) -> None:
+        """Alterna um dia de estudo (yyyy-mm-dd) na lista do módulo."""
+        if day in self.study_dates:
+            self.study_dates.remove(day)
+        else:
+            self.study_dates.append(day)
+            self.study_dates.sort()
 
     def complete(self) -> None:
         for item in self.items:
