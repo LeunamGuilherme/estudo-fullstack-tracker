@@ -1,554 +1,587 @@
 {
-  "topics": [
+ "topics": [
+  {
+   "id": 1,
+   "title": "Escolha onde quer trabalhar e a sua stack",
+   "phase": "Fundamentos",
+   "items": [
     {
-      "id": 1,
-      "title": "Escolha onde quer trabalhar e a sua stack",
-      "phase": "Fundamentos",
-      "items": [
-        {
-          "title": "Lição 1",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 2",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 3",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 4",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 5",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 6",
-          "done": false,
-          "date": null
-        }
-      ],
-      "study_dates": []
+     "title": "Lição 1",
+     "done": false,
+     "date": null
     },
     {
-      "id": 2,
-      "title": "Inglês técnico",
-      "phase": "Fundamentos",
-      "items": [
-        {
-          "title": "Lição 1",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 2",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 3",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 4",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 5",
-          "done": false,
-          "date": null
-        }
-      ],
-      "study_dates": []
+     "title": "Lição 2",
+     "done": false,
+     "date": null
     },
     {
-      "id": 3,
-      "title": "Terminal e Linux básico",
-      "phase": "Fundamentos",
-      "items": [
-        {
-          "title": "Lição 1",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 2",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 3",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 4",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 5",
-          "done": false,
-          "date": null
-        }
-      ],
-      "study_dates": []
+     "title": "Lição 3",
+     "done": false,
+     "date": null
     },
     {
-      "id": 4,
-      "title": "Lógica, algoritmos e estrutura de dados",
-      "phase": "Fundamentos",
-      "items": [
-        {
-          "title": "Lição 1",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 2",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 3",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 4",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 5",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 6",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 7",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 8",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 9",
-          "done": false,
-          "date": null
-        }
-      ],
-      "study_dates": []
+     "title": "Lição 4",
+     "done": false,
+     "date": null
     },
     {
-      "id": 5,
-      "title": "A linguagem da sua stack (Python)",
-      "phase": "Linguagem e ferramentas",
-      "items": [
-        {
-          "title": "Lição 1",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 2",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 3",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 4",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 5",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 6",
-          "done": false,
-          "date": null
-        }
-      ],
-      "study_dates": []
+     "title": "Lição 5",
+     "done": false,
+     "date": null
     },
     {
-      "id": 6,
-      "title": "IA como ferramenta",
-      "phase": "Linguagem e ferramentas",
-      "items": [
-        {
-          "title": "Lição 1",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 2",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 3",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 4",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 5",
-          "done": false,
-          "date": null
-        }
-      ],
-      "study_dates": []
-    },
-    {
-      "id": 7,
-      "title": "TypeScript",
-      "phase": "Linguagem e ferramentas",
-      "items": [
-        {
-          "title": "Lição 1",
-          "done": true,
-          "date": null
-        },
-        {
-          "title": "Lição 2",
-          "done": true,
-          "date": null
-        },
-        {
-          "title": "Lição 3",
-          "done": true,
-          "date": null
-        },
-        {
-          "title": "Lição 4",
-          "done": true,
-          "date": null
-        },
-        {
-          "title": "Lição 5",
-          "done": true,
-          "date": null
-        }
-      ],
-      "study_dates": []
-    },
-    {
-      "id": 8,
-      "title": "Orientação a objetos e SOLID",
-      "phase": "POO e SOLID",
-      "items": [
-        {
-          "title": "Modelar um domínio simples, como biblioteca, loja ou banco, com classes e relacionamentos",
-          "done": true,
-          "date": null
-        },
-        {
-          "title": "Encapsular o estado com atributos privados e métodos que validam as regras",
-          "done": true,
-          "date": null
-        },
-        {
-          "title": "Criar uma interface com duas implementações e usar as duas pelo mesmo contrato",
-          "done": true,
-          "date": null
-        },
-        {
-          "title": "Trocar uma herança por composição",
-          "done": true,
-          "date": "2026-11-28"
-        },
-        {
-          "title": "Refatorar uma classe que faz coisas demais aplicando responsabilidade única",
-          "done": true,
-          "date": "2026-12-01"
-        },
-        {
-          "title": "Explicar em voz alta cada letra do SOLID com um exemplo seu",
-          "done": false,
-          "date": null
-        }
-      ],
-      "study_dates": []
-    },
-    {
-      "id": 9,
-      "title": "Framework back-end",
-      "phase": "Back-end e arquitetura",
-      "items": [
-        {
-          "title": "Criar um projeto com o framework da sua stack",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Fazer rotas GET, POST, PUT e DELETE",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Validar os dados recebidos e devolver erros claros",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Implementar cadastro e login com JWT",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Escrever testes automatizados para a API",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Testar a API com Insomnia ou Postman",
-          "done": false,
-          "date": null
-        }
-      ],
-      "study_dates": []
-    },
-    {
-      "id": 10,
-      "title": "Banco de dados SQL e NoSQL",
-      "phase": "Back-end e arquitetura",
-      "items": [
-        {
-          "title": "Lição 1",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 2",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 3",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 4",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 5",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 6",
-          "done": false,
-          "date": null
-        }
-      ],
-      "study_dates": []
-    },
-    {
-      "id": 11,
-      "title": "Arquitetura: MVC e design patterns",
-      "phase": "Back-end e arquitetura",
-      "items": [
-        {
-          "title": "Lição 1",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 2",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 3",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 4",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 5",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 6",
-          "done": false,
-          "date": null
-        }
-      ],
-      "study_dates": []
-    },
-    {
-      "id": 12,
-      "title": "Framework front-end",
-      "phase": "Front-end",
-      "items": [
-        {
-          "title": "Lição 1",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 2",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 3",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 4",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 5",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 6",
-          "done": false,
-          "date": null
-        }
-      ],
-      "study_dates": []
-    },
-    {
-      "id": 13,
-      "title": "Docker",
-      "phase": "DevOps e deploy",
-      "items": [
-        {
-          "title": "Lição 1",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 2",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 3",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 4",
-          "done": false,
-          "date": null
-        }
-      ],
-      "study_dates": []
-    },
-    {
-      "id": 14,
-      "title": "CI/CD e deploy",
-      "phase": "DevOps e deploy",
-      "items": [
-        {
-          "title": "Lição 1",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 2",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 3",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 4",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 5",
-          "done": false,
-          "date": null
-        }
-      ],
-      "study_dates": []
-    },
-    {
-      "id": 15,
-      "title": "Projetos full stack",
-      "phase": "Projetos",
-      "items": [
-        {
-          "title": "Lição 1",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 2",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 3",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 4",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 5",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 6",
-          "done": false,
-          "date": null
-        }
-      ],
-      "study_dates": []
+     "title": "Lição 6",
+     "done": false,
+     "date": null
     }
-  ]
+   ],
+   "study_dates": []
+  },
+  {
+   "id": 2,
+   "title": "Inglês técnico",
+   "phase": "Fundamentos",
+   "items": [
+    {
+     "title": "Lição 1",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 2",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 3",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 4",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 5",
+     "done": false,
+     "date": null
+    }
+   ],
+   "study_dates": []
+  },
+  {
+   "id": 3,
+   "title": "Terminal e Linux básico",
+   "phase": "Fundamentos",
+   "items": [
+    {
+     "title": "Lição 1",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 2",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 3",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 4",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 5",
+     "done": false,
+     "date": null
+    }
+   ],
+   "study_dates": []
+  },
+  {
+   "id": 4,
+   "title": "Lógica, algoritmos e estrutura de dados",
+   "phase": "Fundamentos",
+   "items": [
+    {
+     "title": "Lição 1",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 2",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 3",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 4",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 5",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 6",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 7",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 8",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 9",
+     "done": false,
+     "date": null
+    }
+   ],
+   "study_dates": []
+  },
+  {
+   "id": 5,
+   "title": "A linguagem da sua stack (Python)",
+   "phase": "Linguagem e ferramentas",
+   "items": [
+    {
+     "title": "Lição 1",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 2",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 3",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 4",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 5",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 6",
+     "done": false,
+     "date": null
+    }
+   ],
+   "study_dates": []
+  },
+  {
+   "id": 6,
+   "title": "IA como ferramenta",
+   "phase": "Linguagem e ferramentas",
+   "items": [
+    {
+     "title": "Lição 1",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 2",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 3",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 4",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 5",
+     "done": false,
+     "date": null
+    }
+   ],
+   "study_dates": []
+  },
+  {
+   "id": 7,
+   "title": "TypeScript",
+   "phase": "Linguagem e ferramentas",
+   "items": [
+    {
+     "title": "Lição 1",
+     "done": true,
+     "date": null
+    },
+    {
+     "title": "Lição 2",
+     "done": true,
+     "date": null
+    },
+    {
+     "title": "Lição 3",
+     "done": true,
+     "date": null
+    },
+    {
+     "title": "Lição 4",
+     "done": true,
+     "date": null
+    },
+    {
+     "title": "Lição 5",
+     "done": true,
+     "date": null
+    }
+   ],
+   "study_dates": []
+  },
+  {
+   "id": 8,
+   "title": "Orientação a objetos e SOLID",
+   "phase": "POO e SOLID",
+   "items": [
+    {
+     "title": "Modelar um domínio simples, como biblioteca, loja ou banco, com classes e relacionamentos",
+     "done": true,
+     "date": null
+    },
+    {
+     "title": "Encapsular o estado com atributos privados e métodos que validam as regras",
+     "done": true,
+     "date": null
+    },
+    {
+     "title": "Criar uma interface com duas implementações e usar as duas pelo mesmo contrato",
+     "done": true,
+     "date": null
+    },
+    {
+     "title": "Trocar uma herança por composição",
+     "done": true,
+     "date": "2026-11-28"
+    },
+    {
+     "title": "Refatorar uma classe que faz coisas demais aplicando responsabilidade única",
+     "done": true,
+     "date": "2026-12-01"
+    },
+    {
+     "title": "Explicar em voz alta cada letra do SOLID com um exemplo seu",
+     "done": false,
+     "date": null
+    }
+   ],
+   "study_dates": []
+  },
+  {
+   "id": 9,
+   "title": "Framework back-end",
+   "phase": "Back-end e arquitetura",
+   "items": [
+    {
+     "title": "Criar um projeto com o framework da sua stack",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Fazer rotas GET, POST, PUT e DELETE",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Validar os dados recebidos e devolver erros claros",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Implementar cadastro e login com JWT",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Escrever testes automatizados para a API",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Testar a API com Insomnia ou Postman",
+     "done": false,
+     "date": null
+    }
+   ],
+   "study_dates": []
+  },
+  {
+   "id": 10,
+   "title": "Banco de dados SQL e NoSQL",
+   "phase": "Back-end e arquitetura",
+   "items": [
+    {
+     "title": "Lição 1",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 2",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 3",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 4",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 5",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 6",
+     "done": false,
+     "date": null
+    }
+   ],
+   "study_dates": []
+  },
+  {
+   "id": 11,
+   "title": "Arquitetura: MVC e design patterns",
+   "phase": "Back-end e arquitetura",
+   "items": [
+    {
+     "title": "Lição 1",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 2",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 3",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 4",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 5",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 6",
+     "done": false,
+     "date": null
+    }
+   ],
+   "study_dates": []
+  },
+  {
+   "id": 12,
+   "title": "Framework front-end",
+   "phase": "Front-end",
+   "items": [
+    {
+     "title": "Lição 1",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 2",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 3",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 4",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 5",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 6",
+     "done": false,
+     "date": null
+    }
+   ],
+   "study_dates": []
+  },
+  {
+   "id": 13,
+   "title": "Docker",
+   "phase": "DevOps e deploy",
+   "items": [
+    {
+     "title": "Lição 1",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 2",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 3",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 4",
+     "done": false,
+     "date": null
+    }
+   ],
+   "study_dates": []
+  },
+  {
+   "id": 14,
+   "title": "CI/CD e deploy",
+   "phase": "DevOps e deploy",
+   "items": [
+    {
+     "title": "Lição 1",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 2",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 3",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 4",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 5",
+     "done": false,
+     "date": null
+    }
+   ],
+   "study_dates": []
+  },
+  {
+   "id": 15,
+   "title": "Projetos full stack",
+   "phase": "Projetos",
+   "items": [
+    {
+     "title": "Lição 1",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 2",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 3",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 4",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 5",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Lição 6",
+     "done": false,
+     "date": null
+    }
+   ],
+   "study_dates": []
+  },
+  {
+   "id": 16,
+   "title": "LeetCode — Estrutura de Dados e Algoritmos (Galego)",
+   "phase": "Algoritmos e entrevistas",
+   "items": [
+    {
+     "title": "Two pointers",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Sliding window",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Binary search",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Exponential search",
+     "done": false,
+     "date": null
+    },
+    {
+     "title": "Problemas genericos de arrays e strings",
+     "done": false,
+     "date": null
+    }
+   ],
+   "study_dates": []
+  }
+ ]
 }
