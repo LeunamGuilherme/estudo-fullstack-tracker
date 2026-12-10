@@ -1390,6 +1390,45 @@
     transition: all .22s ease;
   }
   .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ---------- Balões de dias de estudo ---------- */
+  .day-bubbles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; align-items: center; }
+  .day-bubble {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    color: var(--text-soft); background: var(--glass-pill);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 3px 10px; cursor: pointer; transition: all .15s ease;
+  }
+  .day-bubble:hover { border-color: var(--border-strong); color: #fff; }
+  .day-bubble.add { border-style: dashed; color: var(--muted); }
+  .day-bubble.today { background: #fff; color: #000; border-color: #fff; }
+
+  /* ---------- Quadro (whiteboard) ---------- */
+  .wb-wrap { position: relative; }
+  #wb-canvas {
+    display: block; width: 100%; height: calc(100vh - 210px); min-height: 420px;
+    border-radius: var(--radius); background: #050506;
+    border: 1px solid var(--border); cursor: crosshair; touch-action: none;
+  }
+  .wb-toolbar {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 4px; padding: 6px;
+    background: rgba(18, 18, 20, 0.82); backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--border); border-radius: 14px; z-index: 5;
+  }
+  .wb-tool {
+    width: 36px; height: 36px; display: grid; place-items: center;
+    background: transparent; border: none; border-radius: 10px;
+    color: var(--text-soft); cursor: pointer; transition: all .14s ease;
+  }
+  .wb-tool:hover { background: var(--glass-pill); color: #fff; }
+  .wb-tool.active { background: #fff; color: #000; }
+  .wb-actions { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; z-index: 5; }
+  .wb-status {
+    position: absolute; bottom: 10px; left: 14px; z-index: 5; pointer-events: none;
+    font-family: var(--mono); font-size: 11px; color: var(--subtle);
+  }
 </style>
 </head>
 <body>
@@ -1423,6 +1462,14 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
           Bizuário
           <span class="tab-pill" id="bizu-count" style="display:none">0</span>
+        </button>
+        <button id="tab-entrevista" class="tab" onclick="openEntrevistas()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Entrevistas
+        </button>
+        <button id="tab-quadro" class="tab" onclick="openQuadros()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+          Quadro
         </button>
       </nav>
 
@@ -1507,10 +1554,13 @@
     document.getElementById("tab-roadmap").classList.toggle("active", name === "roadmap");
     document.getElementById("tab-activity").classList.toggle("active", name === "activity");
     document.getElementById("tab-bizu").classList.toggle("active", name === "bizu");
+    document.getElementById("tab-entrevista").classList.toggle("active", name === "entrevista");
+    document.getElementById("tab-quadro").classList.toggle("active", name === "quadro");
     const showRoadmapHeader = name === "roadmap";
     statsEl.style.display = showRoadmapHeader ? "" : "none";
     heroArea.style.display = showRoadmapHeader ? "" : "none";
     if (name !== "bizu-review") rev = null;
+    if (name !== "quadro") wb = null;
     if (changed && resetScroll) window.scrollTo(0, 0);
   }
 
@@ -1824,6 +1874,10 @@
               ${t.status !== "concluido" ? `<button class="btn btn-soft" onclick="completeTopic(${t.id})">Concluir módulo inteiro</button>` : ""}
               <button class="btn btn-ghost" onclick="openSessionModal(${t.id})">+ Registrar tempo de estudo</button>
             </div>
+            <div class="day-bubbles">
+              ${(t.study_dates || []).slice(-12).map(d => `<button class="day-bubble ${d === todayIso() ? "today" : ""}" title="${d} — clique para desmarcar" onclick="toggleDay(${t.id}, '${d}')">${d.slice(8, 10)}/${d.slice(5, 7)}</button>`).join("")}
+              <button class="day-bubble add" onclick="toggleDay(${t.id})">${(t.study_dates || []).includes(todayIso()) ? "desmarcar hoje" : "+ hoje"}</button>
+            </div>
           </div>
           ${ringSvg(pct)}
         </div>
@@ -1904,6 +1958,17 @@
   window.completeTopic = async function(id) {
     await fetch(`/api/topic/${id}/complete`, { method: "POST" });
     showToast("Módulo concluído! Parabéns!");
+    openTopic(id);
+  };
+
+  const todayIso = () => new Date().toLocaleDateString("sv");
+
+  window.toggleDay = async function(id, day = null) {
+    await fetch(`/api/topic/${id}/day`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(day ? { day } : {}),
+    });
     openTopic(id);
   };
 
@@ -2028,30 +2093,40 @@
     }
   };
 
-  // ---------- Bizuário (Flashcards) ----------
-  window.openBizuario = async function() {
+  // ---------- Flashcards (Bizuário + Entrevistas) ----------
+  let deckMode = "bizus"; // "bizus" ou "entrevistas" — mesma lógica, outra API/arquivo
+  const deckNoun = () => deckMode === "bizus" ? "deck" : "tema";
+
+  window.openBizuario = function() { deckMode = "bizus"; openDeckList(); };
+  window.openEntrevistas = function() { deckMode = "entrevistas"; openDeckList(); };
+
+  async function openDeckList() {
     currentTopicId = null;
-    setTab("bizu");
-    const topicos = await (await fetch("/api/bizus")).json();
+    setTab(deckMode === "bizus" ? "bizu" : "entrevista");
+    const topicos = await (await fetch(`/api/${deckMode}`)).json();
     const totalCards = topicos.reduce((a, t) => a + t.total, 0);
     updateBizuBadge(totalCards);
+    const isBizu = deckMode === "bizus";
 
     view.innerHTML = `
       <div class="page-header">
         <div>
-          <h2>Bizuário de Estudo</h2>
-          <p>Seus decks de flashcards para revisão ativa de sintaxe, padrões e conceitos.</p>
+          <h2>${isBizu ? "Bizuário de Estudo" : "Perguntas de Entrevista"}</h2>
+          <p>${isBizu
+            ? "Seus decks de flashcards para revisão ativa de sintaxe, padrões e conceitos."
+            : "Flashcards de perguntas técnicas para treinar antes de entrevistas."}</p>
         </div>
       </div>
 
       <div class="topic-create-bar">
-        <input class="f-in" id="ntopic" placeholder="Criar novo deck de estudo (ex.: Comandos SQL, Git, Docker...)" onkeydown="if(event.key==='Enter')novoTopico()">
-        <button class="btn btn-primary" onclick="novoTopico()">+ Criar deck</button>
+        <input class="f-in" id="ntopic" placeholder="Criar novo ${deckNoun()} (ex.: ${isBizu ? "Comandos SQL, Git, Docker" : "FastAPI, HTTP, System Design"}...)" onkeydown="if(event.key==='Enter')novoTopico()">
+        <button class="btn btn-primary" onclick="novoTopico()">+ Criar ${deckNoun()}</button>
       </div>
 
       <div class="cards">
         ${topicos.length ? topicos.map(t => `
           <div class="deck-card" onclick="openTopico('${esc(t.id)}')">
+
             <div style="display:flex; align-items:center; justify-content:space-between;">
               <div class="deck-icon">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 8h10"/><path d="M7 12h6"/></svg>
@@ -2063,14 +2138,14 @@
               <div style="font-size:12.5px; color:var(--muted);">Clique para abrir os cartões ou iniciar revisão</div>
             </div>
             <div class="deck-foot">
-              <span style="font-size:12px; color:var(--muted);">Abrir deck →</span>
+              <span style="font-size:12px; color:var(--muted);">Abrir ${deckNoun()} →</span>
               ${t.total ? `<button class="btn btn-soft" style="padding:5px 14px;font-size:12px;" onclick="event.stopPropagation(); revisar('${esc(t.id)}')">▶ Revisar</button>` : ""}
             </div>
           </div>`).join("")
-          : '<div class="empty" style="grid-column:1/-1">Nenhum deck criado ainda — crie o primeiro no campo acima.</div>'}
+          : `<div class="empty" style="grid-column:1/-1">Nenhum ${deckNoun()} criado ainda — crie o primeiro no campo acima.</div>`}
       </div>
     `;
-  };
+  }
 
   function renderFlashcard(topicoId, b, idx) {
     return `
@@ -2078,7 +2153,7 @@
         <div class="inner">
           <div class="fface">
             <div class="fface-top">
-              <span class="fcard-num">BIZU #${pad2(idx + 1)}</span>
+              <span class="fcard-num">${deckMode === "bizus" ? "BIZU" : "PERGUNTA"} #${pad2(idx + 1)}</span>
               <div class="fcard-actions">
                 <button class="icon-btn" title="Excluir cartão" onclick="event.stopPropagation(); deleteBizu('${esc(topicoId)}', ${b.id})">Excluir</button>
               </div>
@@ -2112,9 +2187,9 @@
   let currentDeckData = null;
 
   window.openTopico = async function(id) {
-    setTab("bizu");
+    setTab(deckMode === "bizus" ? "bizu" : "entrevista");
     window.scrollTo(0, 0);
-    const t = await (await fetch(`/api/bizus/${id}`)).json();
+    const t = await (await fetch(`/api/${deckMode}/${id}`)).json();
     currentDeckData = t;
     renderDeckView("");
   };
@@ -2128,7 +2203,7 @@
       : t.bizus;
 
     view.innerHTML = `
-      <button class="back" onclick="openBizuario()">← Todos os decks do Bizuário</button>
+      <button class="back" onclick="${deckMode === "bizus" ? "openBizuario" : "openEntrevistas"}()">← Todos os ${deckNoun()}s</button>
 
       <div class="page-header">
         <div>
@@ -2180,9 +2255,9 @@
   };
 
   window.revisar = async function(id) {
-    setTab("bizu");
+    setTab(deckMode === "bizus" ? "bizu" : "entrevista");
     window.scrollTo(0, 0);
-    const t = await (await fetch(`/api/bizus/${id}`)).json();
+    const t = await (await fetch(`/api/${deckMode}/${id}`)).json();
     if (!t.bizus.length) return;
     rev = { list: [...t.bizus], i: 0, flipped: false, topico: t.nome, id };
     renderRev();
@@ -2273,14 +2348,14 @@
   window.novoTopico = async function() {
     const inp = document.getElementById("ntopic");
     if (!inp.value.trim()) return;
-    const r = await fetch("/api/bizus", {
+    const r = await fetch(`/api/${deckMode}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ nome: inp.value.trim() }),
     });
     if (r.ok) {
       const t = await r.json();
-      showToast(`Deck "${t.nome}" criado!`);
+      showToast(`${deckMode === "bizus" ? "Deck" : "Tema"} "${t.nome}" criado!`);
       openTopico(t.id);
     } else {
       showToast(await r.text());
@@ -2291,7 +2366,7 @@
     const titulo = document.getElementById("nb-titulo");
     const conteudo = document.getElementById("nb-conteudo");
     const msg = document.getElementById("msg");
-    const r = await fetch(`/api/bizus/${id}/add`, {
+    const r = await fetch(`/api/${deckMode}/${id}/add`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ titulo: titulo.value, conteudo: conteudo.value }),
@@ -2306,12 +2381,402 @@
   };
 
   window.deleteBizu = async function(topicoId, bizuId) {
-    const r = await fetch(`/api/bizus/${topicoId}/delete/${bizuId}`, { method: "POST" });
+    const r = await fetch(`/api/${deckMode}/${topicoId}/delete/${bizuId}`, { method: "POST" });
     if (r.ok) {
       showToast("Flashcard removido.");
       openTopico(topicoId);
     }
   };
+
+  // ---------- Quadro (whiteboard estilo Excalidraw) ----------
+  let wb = null;
+
+  const WB_TOOLS = [
+    ["select", "Selecionar/mover (V)", '<path d="M4 4l7 17 2.5-7L21 11.5z"/>'],
+    ["rect", "Retângulo (R)", '<rect x="4" y="6" width="16" height="12" rx="1.5"/>'],
+    ["ellipse", "Elipse/círculo (O)", '<circle cx="12" cy="12" r="8"/>'],
+    ["arrow", "Seta (A)", '<line x1="4" y1="20" x2="20" y2="4"/><polyline points="12 4 20 4 20 12"/>'],
+    ["line", "Linha (L)", '<line x1="5" y1="19" x2="19" y2="5"/>'],
+    ["pen", "Desenho livre (P)", '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>'],
+    ["text", "Texto (T)", '<polyline points="4 7 4 4 20 4 20 7"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="8" y1="20" x2="16" y2="20"/>'],
+  ];
+
+  window.openQuadros = async function() {
+    currentTopicId = null;
+    setTab("quadro");
+    const boards = await (await fetch("/api/boards")).json();
+
+    view.innerHTML = `
+      <div class="page-header">
+        <div>
+          <h2>Quadro</h2>
+          <p>Diagramas e rabiscos de system design — depois dá pra anexar aos flashcards.</p>
+        </div>
+      </div>
+
+      <div class="topic-create-bar">
+        <input class="f-in" id="nboard" placeholder="Novo quadro (ex.: Arquitetura do tracker, Fluxo de auth...)" onkeydown="if(event.key==='Enter')novoQuadro()">
+        <button class="btn btn-primary" onclick="novoQuadro()">+ Criar quadro</button>
+      </div>
+
+      <div class="cards">
+        ${boards.length ? boards.map(b => `
+          <div class="deck-card" onclick="openQuadro('${esc(b.id)}')">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <div class="deck-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+              </div>
+              <span class="tab-pill">${b.total} elemento${b.total === 1 ? "" : "s"}</span>
+            </div>
+            <div>
+              <div style="font-size:17px; font-weight:700; margin-bottom:4px;">${esc(b.nome)}</div>
+              <div style="font-size:12.5px; color:var(--muted);">Clique para abrir o quadro</div>
+            </div>
+            <div class="deck-foot">
+              <span style="font-size:12px; color:var(--muted);">Abrir quadro →</span>
+              <button class="btn btn-ghost" style="padding:5px 14px;font-size:12px;" onclick="event.stopPropagation(); deleteQuadro('${esc(b.id)}')">Excluir</button>
+            </div>
+          </div>`).join("")
+          : '<div class="empty" style="grid-column:1/-1">Nenhum quadro ainda — crie o primeiro acima e desenhe sua primeira arquitetura.</div>'}
+      </div>
+    `;
+  };
+
+  window.novoQuadro = async function() {
+    const inp = document.getElementById("nboard");
+    if (!inp.value.trim()) return;
+    const r = await fetch("/api/boards", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nome: inp.value.trim() }),
+    });
+    if (r.ok) {
+      const b = await r.json();
+      openQuadro(b.id);
+    } else {
+      showToast(await r.text());
+    }
+  };
+
+  window.deleteQuadro = async function(id) {
+    await fetch(`/api/boards/${id}/delete`, { method: "POST" });
+    showToast("Quadro excluído.");
+    openQuadros();
+  };
+
+  window.openQuadro = async function(id) {
+    setTab("quadro");
+    window.scrollTo(0, 0);
+    const b = await (await fetch(`/api/boards/${id}`)).json();
+
+    view.innerHTML = `
+      <button class="back" onclick="openQuadros()">← Todos os quadros</button>
+      <div class="page-header">
+        <div>
+          <h2>${esc(b.nome)}</h2>
+          <p>Arraste para desenhar · Espaço+arrastar ou botão do meio para mover a tela · scroll para zoom.</p>
+        </div>
+      </div>
+      <div class="wb-wrap">
+        <div class="wb-toolbar" id="wb-toolbar">
+          ${WB_TOOLS.map(([t, title, svg]) => `
+            <button class="wb-tool" data-tool="${t}" title="${title}" onclick="wbTool('${t}')">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>
+            </button>`).join("")}
+          <button class="wb-tool" title="Limpar seleção (Esc)" onclick="wbUnselect()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <canvas id="wb-canvas"></canvas>
+        <div class="wb-actions">
+          <button class="btn btn-ghost" onclick="wbExport()" style="font-size:12px;padding:7px 14px">PNG</button>
+          <button class="btn btn-soft" onclick="wbSave()" style="font-size:12px;padding:7px 14px">Salvar (Ctrl+S)</button>
+        </div>
+        <div class="wb-status" id="wb-status"></div>
+      </div>
+    `;
+
+    initWb(b);
+  };
+
+  function initWb(b) {
+    const canvas = document.getElementById("wb-canvas");
+    wb = {
+      id: b.id,
+      elements: b.elements || [],
+      tool: "select", sel: null, draft: null,
+      cam: { x: 40, y: 40, z: 1 },
+      panning: null, moving: null, space: false, dirty: false,
+    };
+    wbMarkTool();
+
+    const resize = () => {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = canvas.clientWidth * dpr;
+      canvas.height = canvas.clientHeight * dpr;
+      wbDraw();
+    };
+    window.addEventListener("resize", () => wb && wb.id === b.id && resize());
+    resize();
+
+    const toWorld = e => {
+      const r = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - r.left - wb.cam.x) / wb.cam.z,
+        y: (e.clientY - r.top - wb.cam.y) / wb.cam.z,
+      };
+    };
+
+    canvas.onpointerdown = e => {
+      if (!wb) return;
+      const p = toWorld(e);
+      canvas.setPointerCapture(e.pointerId);
+      const wantsPan = e.button === 1 || wb.space;
+      if (wantsPan) {
+        wb.panning = { x: e.clientX, y: e.clientY };
+      } else if (wb.tool === "select") {
+        const hit = wbHit(p);
+        wb.sel = hit;
+        if (hit) {
+          wb.moving = { el: hit, ox: p.x - hit.x, oy: p.y - hit.y, px: p.x, py: p.y };
+        } else {
+          wb.panning = { x: e.clientX, y: e.clientY };
+        }
+      } else if (wb.tool === "text") {
+        const txt = window.prompt("Texto:");
+        if (txt) {
+          wb.elements.push({ type: "text", x: p.x, y: p.y, text: txt, size: 20 });
+          wb.dirty = true;
+        }
+      } else {
+        wb.draft = wb.tool === "pen"
+          ? { type: "pen", x: p.x, y: p.y, points: [[p.x, p.y]] }
+          : { type: wb.tool, x: p.x, y: p.y, w: 0, h: 0 };
+      }
+      wbDraw();
+    };
+
+    canvas.onpointermove = e => {
+      if (!wb) return;
+      const p = toWorld(e);
+      if (wb.panning) {
+        wb.cam.x += e.clientX - wb.panning.x;
+        wb.cam.y += e.clientY - wb.panning.y;
+        wb.panning = { x: e.clientX, y: e.clientY };
+      } else if (wb.moving) {
+        const el = wb.moving.el;
+        const dx = p.x - wb.moving.px, dy = p.y - wb.moving.py;
+        el.x += dx; el.y += dy;
+        if (el.points) el.points = el.points.map(([px, py]) => [px + dx, py + dy]);
+        wb.moving.px = p.x; wb.moving.py = p.y;
+        wb.dirty = true;
+      } else if (wb.draft) {
+        if (wb.draft.type === "pen") {
+          wb.draft.points.push([p.x, p.y]);
+        } else {
+          wb.draft.w = p.x - wb.draft.x;
+          wb.draft.h = p.y - wb.draft.y;
+        }
+      }
+      wbDraw();
+    };
+
+    canvas.onpointerup = () => {
+      if (!wb) return;
+      wb.panning = null;
+      wb.moving = null;
+      if (wb.draft) {
+        const d = wb.draft;
+        const ok = d.type === "pen"
+          ? d.points.length > 2
+          : Math.abs(d.w) > 4 || Math.abs(d.h) > 4;
+        if (ok) {
+          if (d.type === "rect" || d.type === "ellipse") {
+            if (d.w < 0) { d.x += d.w; d.w = -d.w; }
+            if (d.h < 0) { d.y += d.h; d.h = -d.h; }
+          }
+          wb.elements.push(d);
+          wb.dirty = true;
+        }
+        wb.draft = null;
+      }
+      wbDraw();
+    };
+
+    canvas.onwheel = e => {
+      if (!wb) return;
+      e.preventDefault();
+      const r = canvas.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      const nz = Math.min(4, Math.max(0.3, wb.cam.z * (e.deltaY < 0 ? 1.1 : 0.9)));
+      wb.cam.x = mx - (mx - wb.cam.x) * (nz / wb.cam.z);
+      wb.cam.y = my - (my - wb.cam.y) * (nz / wb.cam.z);
+      wb.cam.z = nz;
+      wbDraw();
+    };
+
+    canvas.oncontextmenu = e => e.preventDefault();
+    wbDraw();
+  }
+
+  function wbHit(p) {
+    for (let i = wb.elements.length - 1; i >= 0; i--) {
+      const el = wb.elements[i];
+      const b = wbBBox(el);
+      if (p.x >= b.x - 4 && p.x <= b.x + b.w + 4 && p.y >= b.y - 4 && p.y <= b.y + b.h + 4) return el;
+    }
+    return null;
+  }
+
+  function wbBBox(el) {
+    if (el.type === "pen") {
+      const xs = el.points.map(p => p[0]), ys = el.points.map(p => p[1]);
+      const x = Math.min(...xs), y = Math.min(...ys);
+      return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+    }
+    if (el.type === "text") return { x: el.x, y: el.y - (el.size || 20), w: el.text.length * (el.size || 20) * 0.55, h: (el.size || 20) * 1.3 };
+    return {
+      x: Math.min(el.x, el.x + el.w), y: Math.min(el.y, el.y + el.h),
+      w: Math.abs(el.w), h: Math.abs(el.h),
+    };
+  }
+
+  function wbDrawEl(ctx, el, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = "#ffffff";
+    ctx.fillStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    switch (el.type) {
+      case "rect":
+        ctx.strokeRect(el.x, el.y, el.w, el.h);
+        break;
+      case "ellipse":
+        ctx.beginPath();
+        ctx.ellipse(el.x + el.w / 2, el.y + el.h / 2, Math.abs(el.w / 2), Math.abs(el.h / 2), 0, 0, Math.PI * 2);
+        ctx.stroke();
+        break;
+      case "line":
+        ctx.beginPath();
+        ctx.moveTo(el.x, el.y);
+        ctx.lineTo(el.x + el.w, el.y + el.h);
+        ctx.stroke();
+        break;
+      case "arrow": {
+        const x2 = el.x + el.w, y2 = el.y + el.h;
+        ctx.beginPath();
+        ctx.moveTo(el.x, el.y);
+        ctx.lineTo(x2, y2);
+        const ang = Math.atan2(el.h, el.w);
+        const L = 14;
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - L * Math.cos(ang - 0.45), y2 - L * Math.sin(ang - 0.45));
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - L * Math.cos(ang + 0.45), y2 - L * Math.sin(ang + 0.45));
+        ctx.stroke();
+        break;
+      }
+      case "pen":
+        ctx.beginPath();
+        el.points.forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py));
+        ctx.stroke();
+        break;
+      case "text":
+        ctx.font = `${el.size || 20}px Inter, sans-serif`;
+        ctx.fillText(el.text, el.x, el.y);
+        break;
+    }
+    ctx.restore();
+  }
+
+  function wbDraw() {
+    const canvas = document.getElementById("wb-canvas");
+    if (!canvas || !wb || !wb.cam) return;
+    const ctx = canvas.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const step = 28 * wb.cam.z;
+    if (step > 6) {
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      for (let x = ((wb.cam.x % step) + step) % step; x < W; x += step)
+        for (let y = ((wb.cam.y % step) + step) % step; y < H; y += step)
+          ctx.fillRect(x, y, 1.4, 1.4);
+    }
+
+    ctx.translate(wb.cam.x, wb.cam.y);
+    ctx.scale(wb.cam.z, wb.cam.z);
+    wb.elements.forEach(el => wbDrawEl(ctx, el));
+    if (wb.draft) wbDrawEl(ctx, wb.draft, 0.65);
+
+    if (wb.sel) {
+      const b = wbBBox(wb.sel);
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,255,255,0.55)";
+      ctx.lineWidth = 1.2 / wb.cam.z;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeRect(b.x - 6, b.y - 6, b.w + 12, b.h + 12);
+      ctx.restore();
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    canvas.style.cursor = wb.tool === "select" ? "default" : "crosshair";
+    const st = document.getElementById("wb-status");
+    if (st) st.textContent = `${wb.elements.length} elemento${wb.elements.length === 1 ? "" : "s"} · zoom ${Math.round(wb.cam.z * 100)}%${wb.dirty ? " · não salvo" : ""}`;
+  }
+
+  function wbMarkTool() {
+    document.querySelectorAll("#wb-toolbar .wb-tool[data-tool]").forEach(btn =>
+      btn.classList.toggle("active", btn.dataset.tool === wb.tool)
+    );
+  }
+
+  window.wbTool = t => { if (wb) { wb.tool = t; wbMarkTool(); wbDraw(); } };
+  window.wbUnselect = () => { if (wb) { wb.sel = null; wbDraw(); } };
+
+  window.wbSave = async function() {
+    if (!wb) return;
+    const r = await fetch(`/api/boards/${wb.id}/save`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ elements: wb.elements }),
+    });
+    if (r.ok) { wb.dirty = false; wbDraw(); showToast("Quadro salvo!"); }
+  };
+
+  window.wbExport = function() {
+    const canvas = document.getElementById("wb-canvas");
+    if (!canvas || !wb) return;
+    const a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = `${wb.id || "quadro"}.png`;
+    a.click();
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (!wb || currentView !== "quadro") return;
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+    if (e.code === "Space") { wb.space = true; e.preventDefault(); }
+    else if (e.key === "s" && e.ctrlKey) { e.preventDefault(); wbSave(); }
+    else if (e.key === "Delete" || e.key === "Backspace") {
+      if (wb.sel) {
+        wb.elements = wb.elements.filter(el => el !== wb.sel);
+        wb.sel = null; wb.dirty = true; wbDraw();
+      }
+    }
+    else if (e.key === "Escape") { wb.sel = null; wb.tool = "select"; wbMarkTool(); wbDraw(); }
+    else {
+      const map = { v: "select", r: "rect", o: "ellipse", a: "arrow", l: "line", p: "pen", t: "text" };
+      if (map[e.key]) wbTool(map[e.key]);
+    }
+  });
+  document.addEventListener("keyup", (e) => {
+    if (wb && e.code === "Space") wb.space = false;
+  });
 
   window.home = home;
   home();

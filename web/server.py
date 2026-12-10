@@ -22,6 +22,9 @@ BASE = Path(__file__).parent
 REPO = BASE.parent
 DATA_DIR = REPO / "data"
 BIZUS = DATA_DIR / "bizus.json"
+ENTREVISTAS = DATA_DIR / "entrevistas.json"
+BOARDS = DATA_DIR / "boards.json"
+CARDS_FILES = {"bizus": BIZUS, "entrevistas": ENTREVISTAS}
 PORT = 8001
 
 storage = JsonStorage(DATA_DIR)
@@ -45,23 +48,40 @@ def _topic_dict(topic) -> dict:
         "lesson_dates": topic.lesson_dates,
         "next_lesson": next_item,
         "items": topic.items,
+        "study_dates": topic.study_dates,
     }
 
 
-def carregar_bizus() -> dict:
-    if BIZUS.exists():
-        return json.loads(BIZUS.read_text(encoding="utf-8"))
+def carregar_cards(path: Path) -> dict:
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
     return {"topicos": []}
 
 
-def salvar_bizus(data: dict) -> None:
-    BIZUS.write_text(
+def salvar_cards(path: Path, data: dict) -> None:
+    path.write_text(
         json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
     )
 
 
-def _topico_bizu(data: dict, topico_id: str) -> dict | None:
+def _topico(data: dict, topico_id: str) -> dict | None:
     return next((t for t in data["topicos"] if t["id"] == topico_id), None)
+
+
+def carregar_boards() -> dict:
+    if BOARDS.exists():
+        return json.loads(BOARDS.read_text(encoding="utf-8"))
+    return {"boards": []}
+
+
+def salvar_boards(data: dict) -> None:
+    BOARDS.write_text(
+        json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+
+def _board(data: dict, board_id: str) -> dict | None:
+    return next((b for b in data["boards"] if b["id"] == board_id), None)
 
 
 def _slug(texto: str) -> str:
@@ -74,7 +94,7 @@ def api_roadmap() -> dict:
     roadmap = storage.load_roadmap()
     sessions = storage.load_sessions()
     journal = storage.load_journal()
-    bizus_data = carregar_bizus()
+    bizus_data = carregar_cards(BIZUS)
 
     total_min = sum(s.minutes for s in sessions)
     today_iso = date.today().isocalendar()[:2]
@@ -191,21 +211,38 @@ class Handler(BaseHTTPRequestHandler):
             self._json(api_roadmap())
         elif path == "/api/activity":
             self._json(api_activity())
-        elif path == "/api/bizus":
-            data = carregar_bizus()
+        elif path in ("/api/bizus", "/api/entrevistas"):
+            cards_file = CARDS_FILES[path.rsplit("/", 1)[1]]
+            data = carregar_cards(cards_file)
             self._json(
                 [
                     {"id": t["id"], "nome": t["nome"], "total": len(t["bizus"])}
                     for t in data["topicos"]
                 ]
             )
-        elif path.startswith("/api/bizus/"):
-            data = carregar_bizus()
-            topico = _topico_bizu(data, path.rsplit("/", 1)[1])
+        elif path.startswith("/api/bizus/") or path.startswith("/api/entrevistas/"):
+            cards_file = CARDS_FILES[path.strip("/").split("/")[1]]
+            data = carregar_cards(cards_file)
+            topico = _topico(data, path.rsplit("/", 1)[1])
             if topico is None:
                 self._send("tópico não encontrado", status=404)
             else:
                 self._json(topico)
+        elif path == "/api/boards":
+            data = carregar_boards()
+            self._json(
+                [
+                    {"id": b["id"], "nome": b["nome"], "total": len(b.get("elements", []))}
+                    for b in data["boards"]
+                ]
+            )
+        elif path.startswith("/api/boards/"):
+            data = carregar_boards()
+            board = _board(data, path.rsplit("/", 1)[1])
+            if board is None:
+                self._send("quadro não encontrado", status=404)
+            else:
+                self._json(board)
         elif path.startswith("/api/topic/"):
             try:
                 topic_id = int(path.rsplit("/", 1)[1])
@@ -224,30 +261,37 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         parts = path.strip("/").split("/")
 
-        # ---------- Bizuário ----------
-        if parts == ["api", "bizus"]:
+        # ---------- Decks de flashcards (bizuário e entrevistas) ----------
+        if len(parts) == 2 and parts[0] == "api" and parts[1] in CARDS_FILES:
+            cards_file = CARDS_FILES[parts[1]]
             body = self._read_json()
             nome = (body.get("nome") or "").strip()
             if not nome:
                 self._send("nome vazio", status=400)
                 return
-            data = carregar_bizus()
+            data = carregar_cards(cards_file)
             tid = _slug(nome)
             if not tid:
                 self._send("nome inválido", status=400)
                 return
-            if _topico_bizu(data, tid):
+            if _topico(data, tid):
                 self._send("tópico já existe", status=400)
                 return
             novo = {"id": tid, "nome": nome, "bizus": []}
             data["topicos"].append(novo)
-            salvar_bizus(data)
+            salvar_cards(cards_file, data)
             self._json(novo)
             return
 
-        if len(parts) == 4 and parts[0] == "api" and parts[1] == "bizus" and parts[3] == "add":
-            data = carregar_bizus()
-            topico = _topico_bizu(data, parts[2])
+        if (
+            len(parts) == 4
+            and parts[0] == "api"
+            and parts[1] in CARDS_FILES
+            and parts[3] == "add"
+        ):
+            cards_file = CARDS_FILES[parts[1]]
+            data = carregar_cards(cards_file)
+            topico = _topico(data, parts[2])
             if topico is None:
                 self._send("tópico não encontrado", status=404)
                 return
@@ -263,13 +307,19 @@ class Handler(BaseHTTPRequestHandler):
                 "conteudo": conteudo,
             }
             topico["bizus"].append(bizu)
-            salvar_bizus(data)
+            salvar_cards(cards_file, data)
             self._json(bizu)
             return
 
-        if len(parts) == 5 and parts[0] == "api" and parts[1] == "bizus" and parts[3] == "delete":
-            data = carregar_bizus()
-            topico = _topico_bizu(data, parts[2])
+        if (
+            len(parts) == 5
+            and parts[0] == "api"
+            and parts[1] in CARDS_FILES
+            and parts[3] == "delete"
+        ):
+            cards_file = CARDS_FILES[parts[1]]
+            data = carregar_cards(cards_file)
+            topico = _topico(data, parts[2])
             if topico is None:
                 self._send("tópico não encontrado", status=404)
                 return
@@ -283,8 +333,51 @@ class Handler(BaseHTTPRequestHandler):
             if len(topico["bizus"]) == antes:
                 self._send("bizu não encontrado", status=404)
                 return
-            salvar_bizus(data)
+            salvar_cards(cards_file, data)
             self._json({"ok": True})
+            return
+
+        # ---------- Quadros (whiteboard) ----------
+        if parts == ["api", "boards"]:
+            body = self._read_json()
+            nome = (body.get("nome") or "").strip()
+            if not nome:
+                self._send("nome vazio", status=400)
+                return
+            data = carregar_boards()
+            bid = _slug(nome)
+            if not bid:
+                self._send("nome inválido", status=400)
+                return
+            if _board(data, bid):
+                bid = f"{bid}-{max(len(data['boards']), 1) + 1}"
+            novo = {"id": bid, "nome": nome, "elements": []}
+            data["boards"].append(novo)
+            salvar_boards(data)
+            self._json(novo)
+            return
+
+        if len(parts) == 4 and parts[:2] == ["api", "boards"]:
+            data = carregar_boards()
+            board = _board(data, parts[2])
+            if board is None:
+                self._send("quadro não encontrado", status=404)
+                return
+            if parts[3] == "save":
+                body = self._read_json()
+                elements = body.get("elements")
+                if not isinstance(elements, list):
+                    self._send("elements deve ser uma lista", status=400)
+                    return
+                board["elements"] = elements
+                salvar_boards(data)
+                self._json({"ok": True, "total": len(elements)})
+            elif parts[3] == "delete":
+                data["boards"] = [b for b in data["boards"] if b["id"] != parts[2]]
+                salvar_boards(data)
+                self._json({"ok": True})
+            else:
+                self._send("não encontrado", status=404)
             return
 
         # ---------- Sessões e Diário gerais ----------
@@ -368,6 +461,12 @@ class Handler(BaseHTTPRequestHandler):
             topic.complete()
             storage.save_roadmap(roadmap)
             self._json(_topic_dict(topic))
+        elif len(parts) == 4 and parts[3] == "day":
+            body = self._read_json()
+            day = (body.get("day") or "").strip() or date.today().isoformat()
+            topic.toggle_study_date(day)
+            storage.save_roadmap(roadmap)
+            self._json({"study_dates": topic.study_dates})
         elif len(parts) == 4 and parts[3] == "session":
             body = self._read_json()
             try:
