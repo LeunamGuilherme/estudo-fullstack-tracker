@@ -1,3 +1,178 @@
 {
-  "boards": []
+  "boards": [
+    {
+      "id": "ciclo-request-response",
+      "nome": "Ciclo request-response",
+      "elements": [
+        {
+          "type": "text",
+          "x": 330,
+          "y": 80,
+          "text": "Ciclo REQUEST -> RESPONSE",
+          "size": 26
+        },
+        {
+          "type": "rect",
+          "x": 80,
+          "y": 150,
+          "w": 180,
+          "h": 90
+        },
+        {
+          "type": "text",
+          "x": 125,
+          "y": 195,
+          "text": "CLIENTE",
+          "size": 20
+        },
+        {
+          "type": "text",
+          "x": 105,
+          "y": 220,
+          "text": "navegador / app",
+          "size": 13
+        },
+        {
+          "type": "rect",
+          "x": 820,
+          "y": 150,
+          "w": 180,
+          "h": 90
+        },
+        {
+          "type": "text",
+          "x": 842,
+          "y": 195,
+          "text": "SERVIDOR",
+          "size": 20
+        },
+        {
+          "type": "text",
+          "x": 868,
+          "y": 220,
+          "text": "FastAPI",
+          "size": 13
+        },
+        {
+          "type": "arrow",
+          "x": 265,
+          "y": 170,
+          "w": 550,
+          "h": 0
+        },
+        {
+          "type": "text",
+          "x": 300,
+          "y": 145,
+          "text": "2 - REQUEST: metodo + path + headers + body",
+          "size": 14
+        },
+        {
+          "type": "arrow",
+          "x": 815,
+          "y": 215,
+          "w": -550,
+          "h": 0
+        },
+        {
+          "type": "text",
+          "x": 300,
+          "y": 240,
+          "text": "4 - RESPONSE: status + headers + conteudo",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 60,
+          "y": 285,
+          "text": "1 - resolve endereco (DNS), abre TCP/TLS",
+          "size": 13
+        },
+        {
+          "type": "text",
+          "x": 60,
+          "y": 310,
+          "text": "5 - renderiza / consome a resposta",
+          "size": 13
+        },
+        {
+          "type": "text",
+          "x": 800,
+          "y": 285,
+          "text": "3 - processamento no servidor",
+          "size": 14
+        },
+        {
+          "type": "rect",
+          "x": 700,
+          "y": 310,
+          "w": 95,
+          "h": 48
+        },
+        {
+          "type": "text",
+          "x": 718,
+          "y": 340,
+          "text": "router",
+          "size": 14
+        },
+        {
+          "type": "arrow",
+          "x": 795,
+          "y": 334,
+          "w": 35,
+          "h": 0
+        },
+        {
+          "type": "rect",
+          "x": 830,
+          "y": 310,
+          "w": 95,
+          "h": 48
+        },
+        {
+          "type": "text",
+          "x": 845,
+          "y": 340,
+          "text": "service",
+          "size": 14
+        },
+        {
+          "type": "arrow",
+          "x": 925,
+          "y": 334,
+          "w": 30,
+          "h": 0
+        },
+        {
+          "type": "rect",
+          "x": 955,
+          "y": 310,
+          "w": 70,
+          "h": 48
+        },
+        {
+          "type": "text",
+          "x": 975,
+          "y": 340,
+          "text": "db",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 300,
+          "y": 430,
+          "text": "cliente pede -> servidor processa -> devolve status + conteudo",
+          "size": 13
+        },
+        {
+          "type": "text",
+          "x": 330,
+          "y": 455,
+          "text": "cada resposta: 200 / 201 / 400 / 404 / 500",
+          "size": 13
+        }
+      ]
+    }
+  ]
 }
