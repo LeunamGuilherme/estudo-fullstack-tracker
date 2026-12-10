@@ -173,6 +173,285 @@
           "size": 13
         }
       ]
+    },
+    {
+      "id": "hashmap-por-dentro",
+      "nome": "Hashmap por dentro",
+      "elements": [
+        {
+          "type": "text",
+          "x": 230,
+          "y": 60,
+          "text": "HASHMAP: hash(chave) % N -> slot",
+          "size": 24
+        },
+        {
+          "type": "text",
+          "x": 60,
+          "y": 140,
+          "text": "Ana",
+          "size": 15
+        },
+        {
+          "type": "text",
+          "x": 60,
+          "y": 200,
+          "text": "Bruno",
+          "size": 15
+        },
+        {
+          "type": "text",
+          "x": 60,
+          "y": 260,
+          "text": "Carol",
+          "size": 15
+        },
+        {
+          "type": "text",
+          "x": 60,
+          "y": 320,
+          "text": "Dani",
+          "size": 15
+        },
+        {
+          "type": "arrow",
+          "x": 140,
+          "y": 150,
+          "w": 180,
+          "h": 15
+        },
+        {
+          "type": "arrow",
+          "x": 140,
+          "y": 210,
+          "w": 180,
+          "h": 75
+        },
+        {
+          "type": "arrow",
+          "x": 140,
+          "y": 270,
+          "w": 180,
+          "h": 130
+        },
+        {
+          "type": "arrow",
+          "x": 140,
+          "y": 330,
+          "w": 180,
+          "h": -45
+        },
+        {
+          "type": "text",
+          "x": 355,
+          "y": 105,
+          "text": "slot",
+          "size": 12
+        },
+        {
+          "type": "text",
+          "x": 352,
+          "y": 135,
+          "text": "0",
+          "size": 12
+        },
+        {
+          "type": "rect",
+          "x": 380,
+          "y": 120,
+          "w": 70,
+          "h": 36
+        },
+        {
+          "type": "text",
+          "x": 352,
+          "y": 171,
+          "text": "1",
+          "size": 12
+        },
+        {
+          "type": "rect",
+          "x": 380,
+          "y": 156,
+          "w": 70,
+          "h": 36
+        },
+        {
+          "type": "text",
+          "x": 400,
+          "y": 182,
+          "text": "Ana",
+          "size": 13
+        },
+        {
+          "type": "text",
+          "x": 352,
+          "y": 207,
+          "text": "2",
+          "size": 12
+        },
+        {
+          "type": "rect",
+          "x": 380,
+          "y": 192,
+          "w": 70,
+          "h": 36
+        },
+        {
+          "type": "text",
+          "x": 352,
+          "y": 243,
+          "text": "3",
+          "size": 12
+        },
+        {
+          "type": "rect",
+          "x": 380,
+          "y": 228,
+          "w": 70,
+          "h": 36
+        },
+        {
+          "type": "text",
+          "x": 392,
+          "y": 254,
+          "text": "Bruno",
+          "size": 13
+        },
+        {
+          "type": "text",
+          "x": 352,
+          "y": 279,
+          "text": "4",
+          "size": 12
+        },
+        {
+          "type": "rect",
+          "x": 380,
+          "y": 264,
+          "w": 70,
+          "h": 36
+        },
+        {
+          "type": "text",
+          "x": 352,
+          "y": 315,
+          "text": "5",
+          "size": 12
+        },
+        {
+          "type": "rect",
+          "x": 380,
+          "y": 300,
+          "w": 70,
+          "h": 36
+        },
+        {
+          "type": "text",
+          "x": 394,
+          "y": 326,
+          "text": "Carol",
+          "size": 13
+        },
+        {
+          "type": "text",
+          "x": 352,
+          "y": 351,
+          "text": "6",
+          "size": 12
+        },
+        {
+          "type": "rect",
+          "x": 380,
+          "y": 336,
+          "w": 70,
+          "h": 36
+        },
+        {
+          "type": "text",
+          "x": 352,
+          "y": 387,
+          "text": "7",
+          "size": 12
+        },
+        {
+          "type": "rect",
+          "x": 380,
+          "y": 372,
+          "w": 70,
+          "h": 36
+        },
+        {
+          "type": "arrow",
+          "x": 450,
+          "y": 246,
+          "w": 60,
+          "h": 0
+        },
+        {
+          "type": "rect",
+          "x": 510,
+          "y": 228,
+          "w": 70,
+          "h": 36
+        },
+        {
+          "type": "text",
+          "x": 530,
+          "y": 254,
+          "text": "Dani",
+          "size": 13
+        },
+        {
+          "type": "text",
+          "x": 515,
+          "y": 210,
+          "text": "colisao no slot 3 -> encadeia",
+          "size": 12
+        },
+        {
+          "type": "text",
+          "x": 680,
+          "y": 135,
+          "text": "busca = O(1)",
+          "size": 15
+        },
+        {
+          "type": "text",
+          "x": 680,
+          "y": 165,
+          "text": "nao procura: calcula o slot",
+          "size": 13
+        },
+        {
+          "type": "text",
+          "x": 680,
+          "y": 195,
+          "text": "chave tem que ser imutavel",
+          "size": 13
+        },
+        {
+          "type": "text",
+          "x": 680,
+          "y": 225,
+          "text": "(str, int, tuple...)",
+          "size": 12
+        },
+        {
+          "type": "text",
+          "x": 680,
+          "y": 285,
+          "text": "encheu ~2/3 -> resize",
+          "size": 13
+        },
+        {
+          "type": "text",
+          "x": 680,
+          "y": 312,
+          "text": "rehash: recalcula tudo",
+          "size": 12
+        }
+      ]
     }
   ]
 }
