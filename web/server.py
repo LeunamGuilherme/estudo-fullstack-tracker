@@ -298,7 +298,8 @@ class Handler(BaseHTTPRequestHandler):
             body = self._read_json()
             titulo = (body.get("titulo") or "").strip()
             conteudo = (body.get("conteudo") or "").strip()
-            if not titulo or not conteudo:
+            board = (body.get("board") or "").strip()
+            if not titulo or (not conteudo and not board):
                 self._send("título e conteúdo são obrigatórios", status=400)
                 return
             bizu = {
@@ -306,6 +307,12 @@ class Handler(BaseHTTPRequestHandler):
                 "titulo": titulo,
                 "conteudo": conteudo,
             }
+            if board:
+                boards = carregar_boards()
+                if _board(boards, board) is None:
+                    self._send("quadro não encontrado", status=404)
+                    return
+                bizu["board"] = board
             topico["bizus"].append(bizu)
             salvar_cards(cards_file, data)
             self._json(bizu)

@@ -72,7 +72,8 @@
         {
           "id": 14,
           "titulo": "Desenhe o ciclo request-response",
-          "conteudo": "CLIENTE                        SERVIDOR\n (navegador / app)              (FastAPI)\n       |                             |\n       |  2 REQUEST: metodo + path   |\n       |     + headers + body        |\n       |-------------------------->  |\n       |                             |   +--------+  +---------+  +----+\n       |  4 RESPONSE: status         |   | router |->| service |->| db |\n       |     + headers + conteudo    |   +--------+  +---------+  +----+\n       |<--------------------------|        3 - processa no servidor\n       |                             |\n 1 DNS + TCP/TLS ............... abre conexao\n 5 renderiza / consome a resposta"
+          "conteudo": "",
+          "board": "ciclo-request-response"
         }
       ]
     },

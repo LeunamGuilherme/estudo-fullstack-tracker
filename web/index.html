@@ -1305,6 +1305,11 @@
   .fcard.big { width: 100%; height: 420px; }
   .fcard.big .ft { font-size: 21px; margin-top: 12px; }
   .fcard.big .fb { font-size: 13px; padding: 16px; }
+  .fcard-board {
+    width: 100%; flex: 1; min-height: 0;
+    background: #050506; border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+  }
   .rev-controls {
     display: flex;
     align-items: center;
@@ -2169,7 +2174,9 @@
               <span class="fcard-num solid">RESPOSTA / CÓDIGO</span>
               <button class="icon-btn" onclick="event.stopPropagation(); copyBizu(${JSON.stringify(b.conteudo).replace(/"/g, "&quot;")})">Copiar</button>
             </div>
-            <div class="fb">${esc(b.conteudo)}</div>
+            ${b.board
+              ? `<canvas class="fcard-board" data-board="${esc(b.board)}"></canvas>`
+              : `<div class="fb">${esc(b.conteudo)}</div>`}
             <div class="hint">
               <span>${esc(b.titulo)}</span>
               <span>← Voltar</span>
@@ -2185,12 +2192,14 @@
   };
 
   let currentDeckData = null;
+  let currentBoards = [];
 
   window.openTopico = async function(id) {
     setTab(deckMode === "bizus" ? "bizu" : "entrevista");
     window.scrollTo(0, 0);
     const t = await (await fetch(`/api/${deckMode}/${id}`)).json();
     currentDeckData = t;
+    currentBoards = await (await fetch("/api/boards")).json();
     renderDeckView("");
   };
 
@@ -2236,12 +2245,59 @@
           <label>Verso do cartão (explicação, código de exemplo ou bizu)</label>
           <textarea class="f-in" id="nb-conteudo" style="font-family:var(--mono);min-height:110px" placeholder="pares = [x for x in numeros if x % 2 == 0]"></textarea>
         </div>
+        <div class="field">
+          <label>Quadro no verso (opcional — desenho em vez de texto)</label>
+          <select class="f-in" id="nb-board">
+            <option value="">Sem quadro — verso em texto</option>
+            ${(currentBoards || []).map(b => `<option value="${esc(b.id)}">${esc(b.nome)}</option>`).join("")}
+          </select>
+        </div>
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <span class="msg" id="msg" style="margin-top:0"></span>
           <button class="btn btn-primary" onclick="novoBizu('${esc(t.id)}')">+ Adicionar flashcard</button>
         </div>
       </div>
     `;
+    hydrateBoards();
+  }
+
+  // Renderiza a cena de um quadro num canvas, ajustando zoom pra caber
+  const boardCache = {};
+
+  async function hydrateBoards() {
+    for (const cv of document.querySelectorAll("canvas.fcard-board[data-board]")) {
+      const id = cv.dataset.board;
+      if (!boardCache[id]) {
+        boardCache[id] = await (await fetch(`/api/boards/${id}`)).json();
+      }
+      drawScene(cv, boardCache[id].elements || []);
+    }
+  }
+
+  function drawScene(canvas, elements) {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = canvas.clientWidth * dpr;
+    canvas.height = canvas.clientHeight * dpr;
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+    if (!elements.length) return;
+
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    elements.forEach(el => {
+      const b = wbBBox(el);
+      x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y);
+      x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h);
+    });
+    const pad = 16;
+    const s = Math.min(
+      (canvas.clientWidth - pad * 2) / Math.max(x1 - x0, 1),
+      (canvas.clientHeight - pad * 2) / Math.max(y1 - y0, 1)
+    );
+    ctx.translate(pad, pad);
+    ctx.scale(s, s);
+    ctx.translate(-x0, -y0);
+    elements.forEach(el => wbDrawEl(ctx, el));
   }
 
   window.onDeckSearch = function(val) {
@@ -2293,7 +2349,9 @@
                 <span class="fcard-num solid">RESPOSTA</span>
                 <button class="icon-btn" onclick="event.stopPropagation(); copyBizu(${JSON.stringify(b.conteudo).replace(/"/g, "&quot;")})">Copiar</button>
               </div>
-              <div class="fb">${esc(b.conteudo)}</div>
+              ${b.board
+                ? `<canvas class="fcard-board" data-board="${esc(b.board)}"></canvas>`
+                : `<div class="fb">${esc(b.conteudo)}</div>`}
               <div class="hint">
                 <span>${esc(b.titulo)}</span>
                 <span>Pressione <kbd>Espaço</kbd> para voltar</span>
@@ -2314,6 +2372,7 @@
           </div>
         </div>
       </div>`;
+    hydrateBoards();
   }
 
   window.revFlip = () => { if (rev) { rev.flipped = !rev.flipped; renderRev(); } };
@@ -2365,11 +2424,12 @@
   window.novoBizu = async function(id) {
     const titulo = document.getElementById("nb-titulo");
     const conteudo = document.getElementById("nb-conteudo");
+    const board = document.getElementById("nb-board")?.value || "";
     const msg = document.getElementById("msg");
     const r = await fetch(`/api/${deckMode}/${id}/add`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ titulo: titulo.value, conteudo: conteudo.value }),
+      body: JSON.stringify({ titulo: titulo.value, conteudo: conteudo.value, board }),
     });
     if (r.ok) {
       showToast("Flashcard adicionado!");
