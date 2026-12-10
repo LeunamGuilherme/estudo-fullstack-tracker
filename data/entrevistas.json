@@ -43,6 +43,31 @@
           "id": 8,
           "titulo": "Django, Flask e FastAPI — quando usar cada um?",
           "conteudo": "Django: baterias incluídas (admin, ORM, auth) — apps grandes e completos.\n\nFlask: microframework minimalista — você monta o que precisa, bom pra aprender e apps pequenos.\n\nFastAPI: moderno, async nativo, validação automática com type hints e documentação OpenAPI gerada sozinha — APIs rápidas."
+        },
+        {
+          "id": 9,
+          "titulo": "Ciclo request-response (5 passos)?",
+          "conteudo": "DNS/TCP > request > processa > response > renderiza"
+        },
+        {
+          "id": 10,
+          "titulo": "O que vai numa REQUEST?",
+          "conteudo": "metodo (GET/POST/PUT/DELETE) + path + headers + body (POST/PUT)"
+        },
+        {
+          "id": 11,
+          "titulo": "O que vai numa RESPONSE?",
+          "conteudo": "status (200/201/400/404/500) + headers (Content-Type) + conteudo ou erro"
+        },
+        {
+          "id": 12,
+          "titulo": "\"Processa no servidor\" = o que?",
+          "conteudo": "router > service > db - valida, aplica regra, consulta banco"
+        },
+        {
+          "id": 13,
+          "titulo": "Cliente pode ser o que?",
+          "conteudo": "navegador, app, outro servidor - qualquer um que fale HTTP"
         }
       ]
     },
