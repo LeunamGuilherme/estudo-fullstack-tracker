@@ -77,79 +77,79 @@
       "nome": "FastAPI",
       "bizus": [
         {
-          "titulo": "Como você estruturaria uma API FastAPI pequena e limpa?",
-          "conteudo": "Separaria em camadas pequenas: main.py para rotas HTTP, schemas.py para validação Pydantic e service.py para regras de negócio/persistência.\n\nIsso deixa as rotas finas e facilita testar a lógica separadamente.",
-          "id": 1
+          "id": 1,
+          "titulo": "Como estruturar uma API FastAPI pequena e limpa?",
+          "conteudo": "routers/ rotas -> services/ regras -> models/schemas. Rota só recebe e responde."
         },
         {
-          "titulo": "O que acontece quando um payload falha na validação Pydantic?",
-          "conteudo": "O FastAPI interrompe a requisição antes da função da rota executar e devolve 422 Unprocessable Entity com detalhes dos campos inválidos.\n\nPor isso a validação de formato/tipo não precisa ficar espalhada nas rotas.",
-          "id": 2
+          "id": 2,
+          "titulo": "O que o FastAPI responde quando o body falha na validação?",
+          "conteudo": "422 + detail dizendo qual campo e qual erro."
         },
         {
-          "titulo": "Qual a diferença entre rota, schema e service?",
-          "conteudo": "Rota: conversa HTTP — recebe parâmetros, chama a lógica e define status.\nSchema: contrato de entrada/saída e validação.\nService: regra de negócio e acesso/persistência dos dados.",
-          "id": 3
+          "id": 3,
+          "titulo": "path vs query vs body?",
+          "conteudo": "path = qual recurso (/users/42)\nquery = filtro/config (?limit=10)\nbody = conteúdo (JSON no POST/PUT)"
         },
         {
-          "titulo": "Por que uma API deve retornar os status HTTP corretos?",
-          "conteudo": "Porque o status comunica o resultado sem depender só do corpo da resposta.\n\nEx.: 200 leitura ok, 201 recurso criado, 204 sucesso sem conteúdo, 404 recurso inexistente, 422 payload inválido.",
-          "id": 4
+          "id": 4,
+          "titulo": "O que id: int no parâmetro faz?",
+          "conteudo": "Valida (abc -> 422) + converte pra int + documenta no /docs."
         },
         {
-          "titulo": "Por que PUT deve manter id e created_at?",
-          "conteudo": "Porque PUT atualiza os dados editáveis do recurso, não cria outro recurso.\n\nO id identifica qual item está sendo atualizado e created_at guarda quando ele foi criado; normalmente esses campos não devem ser sobrescritos pelo cliente.",
-          "id": 5
+          "id": 5,
+          "titulo": "Por que BaseModel e não dict no body?",
+          "conteudo": "dict aceita tudo calado. BaseModel valida, dá 422 exato e documenta o contrato."
         },
         {
           "id": 6,
-          "titulo": "Qual a diferença entre path param, query param e body?",
-          "conteudo": "Path: identifica QUAL recurso -> /users/42\nQuery: filtra/configura a resposta -> /users?limit=10\nBody: conteúdo enviado (JSON) em POST/PUT/PATCH\n\nRegra: path = qual coisa | query = de que jeito | body = o conteúdo.\nGET e DELETE normalmente sem body."
+          "titulo": "Quando usar 204?",
+          "conteudo": "Sucesso sem corpo (típico DELETE). Retornar conteúdo com 204 quebra o contrato."
         },
         {
           "id": 7,
-          "titulo": "O que o type hint faz no FastAPI (ex.: id: int)?",
-          "conteudo": "Três coisas de graça:\n1. Validação automática -> /users/abc vira 422\n2. Documentação no /docs (Swagger)\n3. Conversão de tipo -> id chega já como int\n\nÉ um conversor como o {id:int} do handcrafted, embutido."
+          "titulo": "PUT vs PATCH?",
+          "conteudo": "PUT substitui o recurso inteiro (campos obrigatórios).\nPATCH atualiza parcial (campos opcionais)."
         },
         {
           "id": 8,
-          "titulo": "Por que usar BaseModel em vez de dict no body?",
-          "conteudo": "dict é caixa preta: aceita campo faltando, typo, tipo errado — tudo calado.\n\nUserIn(BaseModel) valida schema, dá 422 com detalhe exato do campo que falhou e gera documentação do contrato no /docs.\n\nNunca confie no que chega do cliente."
+          "titulo": "422 vs 404 vs 405?",
+          "conteudo": "422 = rota ok, validação falhou\n404 = recurso/rota não existe\n405 = rota existe, método não permitido"
         },
         {
           "id": 9,
-          "titulo": "Quando usar status 204? O que acontece se retornar corpo?",
-          "conteudo": "204 = operação deu certo e não devolve nada (típico em DELETE).\n\nDeclarar status_code=204 e retornar algo quebra o contrato — o status certo impõe o formato da resposta."
+          "titulo": "Rota duplicada, qual vale?",
+          "conteudo": "A PRIMEIRA registrada que casa — a segunda nunca roda."
         },
         {
           "id": 10,
-          "titulo": "Qual a diferença entre PUT e PATCH?",
-          "conteudo": "PUT: substitui o recurso inteiro -> schema com campos obrigatórios.\nPATCH: atualização parcial -> campos opcionais, manda só o que muda.\n\nPUT /users/2 com {name} exige completo; PATCH aceitaria só o campo alterado."
+          "titulo": "Por que dict em memória não serve pra produção?",
+          "conteudo": "Restart zera tudo + não compartilha entre workers. Solução: banco."
         },
         {
           "id": 11,
-          "titulo": "Quando o FastAPI devolve 422? E 404 vs 405?",
-          "conteudo": "422: rota casa, mas validação falha (tipo errado, campo faltando via Pydantic).\n404: recurso/rota não existe.\n405: rota existe, método HTTP não é permitido nela.\n\nNo handcrafted: {id:int} não casava -> 404. No FastAPI: rota casa e validação falha -> 422."
+          "titulo": "O que é o /docs?",
+          "conteudo": "Swagger UI automático — testa a API no navegador. Vem dos type hints."
         },
         {
           "id": 12,
-          "titulo": "O que acontece se registrar a mesma rota duas vezes?",
-          "conteudo": "O FastAPI usa a PRIMEIRA rota registrada que casa.\n\nBug real: POST /users duplicado (dict + UserIn) -> a versão sem validação respondia tudo com 201.\n\nDecorator sem função embaixo GRUDA na função seguinte."
+          "titulo": "O que o FastAPI faz por você?",
+          "conteudo": "Routing, validação Pydantic, JSON, Swagger, injeção de params. No handcrafted tudo era na mão."
         },
         {
           "id": 13,
-          "titulo": "Por que dados em memória (dict) não servem pra produção?",
-          "conteudo": "O estado morre com o processo: restart do servidor zera tudo (o usuário criado sumiu ao reiniciar).\n\nTambém não compartilha entre workers/instâncias. Por isso o próximo passo é banco de dados."
+          "titulo": "Por que PUT deve manter id e created_at?",
+          "conteudo": "PUT = substituir o MESMO recurso. id e created_at são identidade/origem — não mudam."
         },
         {
           "id": 14,
-          "titulo": "O que é o /docs do FastAPI?",
-          "conteudo": "Swagger UI gerada automaticamente a partir do código: rotas, schemas Pydantic, tipos e exemplos.\n\nDá pra testar a API inteira pelo navegador (Try it out) sem Postman. Nasce dos type hints + decorators."
+          "titulo": "status_code=201 vs 200 no POST?",
+          "conteudo": "201 quando CRIA recurso novo (devolve o objeto). 200 em leitura/update que retorna conteúdo."
         },
         {
           "id": 15,
-          "titulo": "O que um framework faz por você? (handcrafted vs FastAPI)",
-          "conteudo": "No handcrafted eu implementei na mão: regex de rota, parse de body, dispatch, erros.\n\nO FastAPI resolve sozinho: routing, validação (Pydantic), serialização JSON, Swagger, injeção de parâmetros.\n\nSaber o que acontece por baixo = pergunta clássica de entrevista."
+          "titulo": "Decorator sem função embaixo, o que faz?",
+          "conteudo": "Gruda na função seguinte — registra a rota no handler errado (bug clássico)."
         }
       ]
     }
