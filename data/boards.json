@@ -452,6 +452,696 @@
           "size": 12
         }
       ]
+    },
+    {
+      "id": "two-pointers-removeduplicates",
+      "nome": "Two pointers - removeDuplicates",
+      "elements": []
+    },
+    {
+      "id": "two-pointers-removeduplicates-4",
+      "nome": "Two pointers - removeDuplicates",
+      "elements": [
+        {
+          "type": "text",
+          "x": 60,
+          "y": 40,
+          "text": "removeDuplicates - two pointers (slow=k, fast=i)",
+          "size": 22
+        },
+        {
+          "type": "text",
+          "x": 60,
+          "y": 70,
+          "text": "nums = [1,1,2,2,3] ordenado -> duplicata sempre vem colada",
+          "size": 12
+        },
+        {
+          "type": "rect",
+          "x": 56,
+          "y": 114,
+          "w": 80,
+          "h": 42
+        },
+        {
+          "type": "rect",
+          "x": 60,
+          "y": 120,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 71,
+          "y": 141,
+          "text": "1",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 74,
+          "y": 164,
+          "text": "0",
+          "size": 9
+        },
+        {
+          "type": "rect",
+          "x": 98,
+          "y": 120,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 109,
+          "y": 141,
+          "text": "1",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 112,
+          "y": 164,
+          "text": "1",
+          "size": 9
+        },
+        {
+          "type": "rect",
+          "x": 136,
+          "y": 120,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 147,
+          "y": 141,
+          "text": "2",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 150,
+          "y": 164,
+          "text": "2",
+          "size": 9
+        },
+        {
+          "type": "rect",
+          "x": 174,
+          "y": 120,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 185,
+          "y": 141,
+          "text": "2",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 188,
+          "y": 164,
+          "text": "3",
+          "size": 9
+        },
+        {
+          "type": "rect",
+          "x": 212,
+          "y": 120,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 223,
+          "y": 141,
+          "text": "3",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 226,
+          "y": 164,
+          "text": "4",
+          "size": 9
+        },
+        {
+          "type": "text",
+          "x": 110,
+          "y": 108,
+          "text": "i",
+          "size": 13
+        },
+        {
+          "type": "text",
+          "x": 110,
+          "y": 180,
+          "text": "k",
+          "size": 13
+        },
+        {
+          "type": "text",
+          "x": 300,
+          "y": 142,
+          "text": "i=1: nums[1]==nums[0] (1==1) -> duplicata, k nao anda",
+          "size": 12
+        },
+        {
+          "type": "rect",
+          "x": 94,
+          "y": 244,
+          "w": 80,
+          "h": 42
+        },
+        {
+          "type": "rect",
+          "x": 60,
+          "y": 250,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 71,
+          "y": 271,
+          "text": "1",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 74,
+          "y": 294,
+          "text": "0",
+          "size": 9
+        },
+        {
+          "type": "rect",
+          "x": 98,
+          "y": 250,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 109,
+          "y": 271,
+          "text": "1",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 112,
+          "y": 294,
+          "text": "1",
+          "size": 9
+        },
+        {
+          "type": "rect",
+          "x": 136,
+          "y": 250,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 147,
+          "y": 271,
+          "text": "2",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 150,
+          "y": 294,
+          "text": "2",
+          "size": 9
+        },
+        {
+          "type": "rect",
+          "x": 174,
+          "y": 250,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 185,
+          "y": 271,
+          "text": "2",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 188,
+          "y": 294,
+          "text": "3",
+          "size": 9
+        },
+        {
+          "type": "rect",
+          "x": 212,
+          "y": 250,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 223,
+          "y": 271,
+          "text": "3",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 226,
+          "y": 294,
+          "text": "4",
+          "size": 9
+        },
+        {
+          "type": "text",
+          "x": 148,
+          "y": 238,
+          "text": "i",
+          "size": 13
+        },
+        {
+          "type": "text",
+          "x": 110,
+          "y": 310,
+          "text": "k",
+          "size": 13
+        },
+        {
+          "type": "text",
+          "x": 300,
+          "y": 272,
+          "text": "i=2: nums[2]!=nums[1] (2!=1) -> nums[k=1]=2, k=2",
+          "size": 12
+        },
+        {
+          "type": "rect",
+          "x": 132,
+          "y": 374,
+          "w": 80,
+          "h": 42
+        },
+        {
+          "type": "rect",
+          "x": 60,
+          "y": 380,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 71,
+          "y": 401,
+          "text": "1",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 74,
+          "y": 424,
+          "text": "0",
+          "size": 9
+        },
+        {
+          "type": "rect",
+          "x": 98,
+          "y": 380,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 109,
+          "y": 401,
+          "text": "2",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 112,
+          "y": 424,
+          "text": "1",
+          "size": 9
+        },
+        {
+          "type": "rect",
+          "x": 136,
+          "y": 380,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 147,
+          "y": 401,
+          "text": "2",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 150,
+          "y": 424,
+          "text": "2",
+          "size": 9
+        },
+        {
+          "type": "rect",
+          "x": 174,
+          "y": 380,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 185,
+          "y": 401,
+          "text": "2",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 188,
+          "y": 424,
+          "text": "3",
+          "size": 9
+        },
+        {
+          "type": "rect",
+          "x": 212,
+          "y": 380,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 223,
+          "y": 401,
+          "text": "3",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 226,
+          "y": 424,
+          "text": "4",
+          "size": 9
+        },
+        {
+          "type": "text",
+          "x": 186,
+          "y": 368,
+          "text": "i",
+          "size": 13
+        },
+        {
+          "type": "text",
+          "x": 148,
+          "y": 440,
+          "text": "k",
+          "size": 13
+        },
+        {
+          "type": "text",
+          "x": 300,
+          "y": 402,
+          "text": "i=3: nums[3]==nums[2] (2==2) -> duplicata, k nao anda",
+          "size": 12
+        },
+        {
+          "type": "rect",
+          "x": 170,
+          "y": 504,
+          "w": 80,
+          "h": 42
+        },
+        {
+          "type": "rect",
+          "x": 60,
+          "y": 510,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 71,
+          "y": 531,
+          "text": "1",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 74,
+          "y": 554,
+          "text": "0",
+          "size": 9
+        },
+        {
+          "type": "rect",
+          "x": 98,
+          "y": 510,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 109,
+          "y": 531,
+          "text": "2",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 112,
+          "y": 554,
+          "text": "1",
+          "size": 9
+        },
+        {
+          "type": "rect",
+          "x": 136,
+          "y": 510,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 147,
+          "y": 531,
+          "text": "2",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 150,
+          "y": 554,
+          "text": "2",
+          "size": 9
+        },
+        {
+          "type": "rect",
+          "x": 174,
+          "y": 510,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 185,
+          "y": 531,
+          "text": "2",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 188,
+          "y": 554,
+          "text": "3",
+          "size": 9
+        },
+        {
+          "type": "rect",
+          "x": 212,
+          "y": 510,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 223,
+          "y": 531,
+          "text": "3",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 226,
+          "y": 554,
+          "text": "4",
+          "size": 9
+        },
+        {
+          "type": "text",
+          "x": 224,
+          "y": 498,
+          "text": "i",
+          "size": 13
+        },
+        {
+          "type": "text",
+          "x": 148,
+          "y": 570,
+          "text": "k",
+          "size": 13
+        },
+        {
+          "type": "text",
+          "x": 300,
+          "y": 532,
+          "text": "i=4: nums[4]!=nums[3] (3!=2) -> nums[k=2]=3, k=3",
+          "size": 12
+        },
+        {
+          "type": "rect",
+          "x": 60,
+          "y": 640,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 71,
+          "y": 661,
+          "text": "1",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 74,
+          "y": 684,
+          "text": "0",
+          "size": 9
+        },
+        {
+          "type": "rect",
+          "x": 98,
+          "y": 640,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 109,
+          "y": 661,
+          "text": "2",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 112,
+          "y": 684,
+          "text": "1",
+          "size": 9
+        },
+        {
+          "type": "rect",
+          "x": 136,
+          "y": 640,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 147,
+          "y": 661,
+          "text": "3",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 150,
+          "y": 684,
+          "text": "2",
+          "size": 9
+        },
+        {
+          "type": "rect",
+          "x": 174,
+          "y": 640,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 185,
+          "y": 661,
+          "text": "2",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 188,
+          "y": 684,
+          "text": "3",
+          "size": 9
+        },
+        {
+          "type": "rect",
+          "x": 212,
+          "y": 640,
+          "w": 34,
+          "h": 30
+        },
+        {
+          "type": "text",
+          "x": 223,
+          "y": 661,
+          "text": "3",
+          "size": 14
+        },
+        {
+          "type": "text",
+          "x": 226,
+          "y": 684,
+          "text": "4",
+          "size": 9
+        },
+        {
+          "type": "rect",
+          "x": 56,
+          "y": 634,
+          "w": 118,
+          "h": 42
+        },
+        {
+          "type": "text",
+          "x": 186,
+          "y": 700,
+          "text": "k",
+          "size": 13
+        },
+        {
+          "type": "text",
+          "x": 300,
+          "y": 662,
+          "text": "fim: return k=3 -> nums[:3]=[1,2,3]; resto e lixo",
+          "size": 12
+        },
+        {
+          "type": "text",
+          "x": 60,
+          "y": 790,
+          "text": "caixa = par comparado (i-1, i)  |  i le tudo, k so anda quando acha novo",
+          "size": 12
+        }
+      ]
     }
   ]
 }
