@@ -1484,6 +1484,10 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
           Quadro
         </button>
+        <button id="tab-iashow" class="tab" onclick="openIAShow()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg>
+          IA Show
+        </button>
       </nav>
 
       <button class="btn-quick-log" onclick="openSessionModal()">
@@ -1569,6 +1573,7 @@
     document.getElementById("tab-bizu").classList.toggle("active", name === "bizu");
     document.getElementById("tab-entrevista").classList.toggle("active", name === "entrevista");
     document.getElementById("tab-quadro").classList.toggle("active", name === "quadro");
+    document.getElementById("tab-iashow").classList.toggle("active", name === "iashow");
     const showRoadmapHeader = name === "roadmap";
     statsEl.style.display = showRoadmapHeader ? "" : "none";
     heroArea.style.display = showRoadmapHeader ? "" : "none";
@@ -2532,8 +2537,45 @@
     openQuadros();
   };
 
+  // ---------- IA Show (animações) ----------
+  window.openIAShow = async function() {
+    currentTopicId = null;
+    setTab("iashow");
+    const boards = (await (await fetch("/api/boards")).json()).filter(b => b.frames > 0);
+
+    view.innerHTML = `
+      <div class="page-header">
+        <div>
+          <h2>IA Show</h2>
+          <p>Animações passo a passo geradas pela IA — algoritmos, estruturas e fluxos.</p>
+        </div>
+      </div>
+
+      <div class="cards">
+        ${boards.length ? boards.map(b => `
+          <div class="deck-card" onclick="openQuadro('${esc(b.id)}')">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <div class="deck-icon" style="color:#60a5fa;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
+              </div>
+              <span class="tab-pill">${b.frames} frames</span>
+            </div>
+            <div>
+              <div style="font-size:17px; font-weight:700; margin-bottom:4px;">${esc(b.nome)}</div>
+              <div style="font-size:12.5px; color:var(--muted);">Clique para assistir a animação</div>
+            </div>
+            <div class="deck-foot">
+              <span style="font-size:12px; color:var(--muted);">Dê o play →</span>
+              <span style="font-size:12px; color:#60a5fa; font-weight:600;">▶ assistir</span>
+            </div>
+          </div>`).join("")
+          : '<div class="empty" style="grid-column:1/-1">Nenhuma animação ainda — peça um "motion" de qualquer conceito e ele aparece aqui.</div>'}
+      </div>
+    `;
+  };
+
   window.openQuadro = async function(id) {
-    setTab("quadro");
+    setTab(currentView === "iashow" ? "iashow" : "quadro");
     window.scrollTo(0, 0);
     const b = await (await fetch(`/api/boards/${id}`)).json();
 

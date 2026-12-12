@@ -232,7 +232,12 @@ class Handler(BaseHTTPRequestHandler):
             data = carregar_boards()
             self._json(
                 [
-                    {"id": b["id"], "nome": b["nome"], "total": len(b.get("elements", []))}
+                    {
+                        "id": b["id"],
+                        "nome": b["nome"],
+                        "total": len(b.get("elements", [])),
+                        "frames": len(b.get("frames", [])),
+                    }
                     for b in data["boards"]
                 ]
             )
