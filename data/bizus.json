@@ -125,6 +125,52 @@
           "conteudo": "Define contratos por estrutura de métodos sem exigir herança rígida.\n\nclass Payer(Protocol):\n    def pay(self, amount: float) -> bool: ...\n\nDica: Favorece baixo acoplamento (DIP) e extensão sem alterar código pronto (OCP)."
         }
       ]
+    },
+    {
+      "id": "algoritmos-leetcode",
+      "nome": "Algoritmos (LeetCode)",
+      "bizus": [
+        {
+          "id": 1,
+          "titulo": "Two pointers: 3 padrões?",
+          "conteudo": "opostos (l/r convergem, array ordenado) · slow/fast (in-place) · um em cada array"
+        },
+        {
+          "id": 2,
+          "titulo": "Two pointers: por que O(n)?",
+          "conteudo": "cada movimento elimina 1 candidato com certeza -> n passos no total"
+        },
+        {
+          "id": 3,
+          "titulo": "Ponteiros opostos: qual mover?",
+          "conteudo": "quer maior -> l+=1 · quer menor -> r-=1"
+        },
+        {
+          "id": 4,
+          "titulo": "Two pointers vs hashmap?",
+          "conteudo": "array ORDENADO + par/relacao -> two pointers (O(1) memoria) · sem ordem -> hashmap"
+        },
+        {
+          "id": 5,
+          "titulo": "Slow/fast serve pra que?",
+          "conteudo": "modificar in-place (removeDuplicates), detectar ciclo em linked list"
+        },
+        {
+          "id": 6,
+          "titulo": "Hashmap: busca O(1) como?",
+          "conteudo": "hash(chave) % N -> vai direto no slot; nao procura, calcula"
+        },
+        {
+          "id": 7,
+          "titulo": "Hashmap: por que chave imutável?",
+          "conteudo": "mutável = hash muda = dict perde onde guardou"
+        },
+        {
+          "id": 8,
+          "titulo": "Load factor / resize?",
+          "conteudo": "encheu ~2/3 -> tabela dobra + rehash de tudo"
+        }
+      ]
     }
   ]
 }

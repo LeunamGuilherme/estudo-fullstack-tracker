@@ -377,6 +377,9 @@ class Handler(BaseHTTPRequestHandler):
                     self._send("elements deve ser uma lista", status=400)
                     return
                 board["elements"] = elements
+                frames = body.get("frames")
+                if isinstance(frames, list):
+                    board["frames"] = frames
                 salvar_boards(data)
                 self._json({"ok": True, "total": len(elements)})
             elif parts[3] == "delete":
