@@ -1,4 +1,5 @@
 __pycache__/
 *.pyc
+api/.venv/
 data/progress.json
 server.log

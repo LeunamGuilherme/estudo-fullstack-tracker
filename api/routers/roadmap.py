@@ -1,0 +1,101 @@
+"""api/routers/roadmap.py — /api/roadmap, /api/activity, /api/topic/*."""
+
+from fastapi import APIRouter, HTTPException
+
+from api.schemas import DayIn, NoteIn, SessionIn
+from api.services import dashboard, notes
+
+router = APIRouter(prefix="/api", tags=["roadmap"])
+
+
+@router.get("/roadmap")
+def get_roadmap():
+    return dashboard.roadmap()
+
+
+@router.get("/activity")
+def get_activity():
+    return dashboard.activity()
+
+
+@router.get("/topic/{topic_id}")
+def get_topic(topic_id: int):
+    data = dashboard.topic_detail(topic_id)
+    if data is None:
+        raise HTTPException(status_code=404, detail="módulo não encontrado")
+    return data
+
+
+def _mutate(topic_id: int, fn):
+    result = dashboard.mutate_topic(topic_id, fn)
+    if result is None:
+        raise HTTPException(status_code=404, detail="módulo não encontrado")
+    return result
+
+
+@router.post("/topic/{topic_id}/item/{index}/toggle")
+def toggle_item(topic_id: int, index: int):
+    def m(t):
+        try:
+            t.toggle(index)
+        except (ValueError, IndexError):
+            raise HTTPException(status_code=400, detail="item inválido")
+        return dashboard.topic_dict(t)
+
+    return _mutate(topic_id, m)
+
+
+@router.post("/topic/{topic_id}/tick")
+def tick(topic_id: int):
+    def m(t):
+        t.tick()
+        return dashboard.topic_dict(t)
+
+    return _mutate(topic_id, m)
+
+
+@router.post("/topic/{topic_id}/complete")
+def complete(topic_id: int):
+    def m(t):
+        t.complete()
+        return dashboard.topic_dict(t)
+
+    return _mutate(topic_id, m)
+
+
+@router.post("/topic/{topic_id}/day")
+def toggle_day(topic_id: int, body: DayIn):
+    from datetime import date
+
+    day = body.day.strip() or date.today().isoformat()
+
+    def m(t):
+        t.toggle_study_date(day)
+        return {"study_dates": t.study_dates}
+
+    return _mutate(topic_id, m)
+
+
+@router.post("/topic/{topic_id}/session")
+def topic_session(topic_id: int, body: SessionIn):
+    if body.minutes <= 0:
+        raise HTTPException(
+            status_code=400,
+            detail="informe os minutos estudados (maior que zero)",
+        )
+    roadmap = dashboard.storage.load_roadmap()
+    topic = roadmap.find(topic_id)
+    if topic is None:
+        raise HTTPException(status_code=404, detail="módulo não encontrado")
+    return notes.add_session(body.minutes, body.note, None, topic.title)
+
+
+@router.post("/topic/{topic_id}/note")
+def topic_note(topic_id: int, body: NoteIn):
+    if not body.text.strip():
+        raise HTTPException(status_code=400, detail="anotação vazia")
+    roadmap = dashboard.storage.load_roadmap()
+    topic = roadmap.find(topic_id)
+    if topic is None:
+        raise HTTPException(status_code=404, detail="módulo não encontrado")
+    return notes.add_note(body.text, None, topic.title)
