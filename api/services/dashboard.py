@@ -7,7 +7,6 @@ JsonStorage (roadmap.json + progress.json).
 from datetime import date
 
 from api import deps
-from api.deps import BIZUS, storage
 from tracker.models import Status
 
 STATUS_LABEL = {
@@ -34,10 +33,10 @@ def topic_dict(topic) -> dict:
 
 
 def roadmap() -> dict:
-    roadmap = storage.load_roadmap()
-    sessions = storage.load_sessions()
-    journal = storage.load_journal()
-    bizus_data = deps.carregar_cards(BIZUS)
+    roadmap = deps.storage.load_roadmap()
+    sessions = deps.storage.load_sessions()
+    journal = deps.storage.load_journal()
+    bizus_data = deps.carregar_cards(deps.BIZUS)
 
     total_min = sum(s.minutes for s in sessions)
     today_iso = date.today().isocalendar()[:2]
@@ -83,10 +82,10 @@ def roadmap() -> dict:
 
 
 def activity() -> dict:
-    roadmap = storage.load_roadmap()
+    roadmap = deps.storage.load_roadmap()
     return {
-        "sessions": [vars(s) for s in reversed(storage.load_sessions())],
-        "journal": [vars(e) for e in reversed(storage.load_journal())],
+        "sessions": [vars(s) for s in reversed(deps.storage.load_sessions())],
+        "journal": [vars(e) for e in reversed(deps.storage.load_journal())],
         "topics": [
             {"id": t.id, "title": t.title, "phase": t.phase}
             for t in roadmap.topics
@@ -95,18 +94,18 @@ def activity() -> dict:
 
 
 def topic_detail(topic_id: int) -> dict | None:
-    roadmap = storage.load_roadmap()
+    roadmap = deps.storage.load_roadmap()
     topic = roadmap.find(topic_id)
     if topic is None:
         return None
     sessions = [
         vars(s)
-        for s in reversed(storage.load_sessions())
+        for s in reversed(deps.storage.load_sessions())
         if s.topic == topic.title
     ]
     notes = [
         vars(e)
-        for e in reversed(storage.load_journal())
+        for e in reversed(deps.storage.load_journal())
         if e.topic == topic.title
     ]
     return {
@@ -119,10 +118,10 @@ def topic_detail(topic_id: int) -> dict | None:
 
 def mutate_topic(topic_id: int, mutate) -> dict | None:
     """Carrega o módulo, aplica `mutate(topic)` e salva. None se não achar."""
-    roadmap = storage.load_roadmap()
+    roadmap = deps.storage.load_roadmap()
     topic = roadmap.find(topic_id)
     if topic is None:
         return None
     result = mutate(topic)
-    storage.save_roadmap(roadmap)
+    deps.storage.save_roadmap(roadmap)
     return result

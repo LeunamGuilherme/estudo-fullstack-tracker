@@ -3,6 +3,7 @@
 from fastapi import APIRouter, HTTPException
 
 from api.schemas import DayIn, NoteIn, SessionIn
+from api import deps
 from api.services import dashboard, notes
 
 router = APIRouter(prefix="/api", tags=["roadmap"])
@@ -83,7 +84,7 @@ def topic_session(topic_id: int, body: SessionIn):
             status_code=400,
             detail="informe os minutos estudados (maior que zero)",
         )
-    roadmap = dashboard.storage.load_roadmap()
+    roadmap = deps.storage.load_roadmap()
     topic = roadmap.find(topic_id)
     if topic is None:
         raise HTTPException(status_code=404, detail="módulo não encontrado")
@@ -94,7 +95,7 @@ def topic_session(topic_id: int, body: SessionIn):
 def topic_note(topic_id: int, body: NoteIn):
     if not body.text.strip():
         raise HTTPException(status_code=400, detail="anotação vazia")
-    roadmap = dashboard.storage.load_roadmap()
+    roadmap = deps.storage.load_roadmap()
     topic = roadmap.find(topic_id)
     if topic is None:
         raise HTTPException(status_code=404, detail="módulo não encontrado")
