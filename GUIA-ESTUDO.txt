@@ -1,0 +1,234 @@
+====================================================================
+ GUIA DE ESTUDO — estudo-fullstack-tracker
+ O que cada arquivo faz e os conceitos por trás de cada um
+====================================================================
+
+O projeto tem DUAS versões convivendo:
+  1. a original em Python PURO (stdlib) — tracker/, main.py, web/server.py
+  2. a versão profissional — api/ em FastAPI + SQLite + JWT + testes
+
+Estudar as duas juntas é o melhor material: você vê O MESMO problema
+resolvido "na unha" e "com framework".
+
+====================================================================
+ 1. A ARQUITETURA EM CAMADAS (o conceito central de tudo)
+====================================================================
+
+  REQUEST  →  routers/   →  services/   →  db + storage   →  SQLite
+  RESPONSE ←  (HTTP)     ←  (regra)     ←  (persistência) ←
+
+  - ROUTER: só fala HTTP. Recebe request, chama service, devolve JSON.
+            Não tem regra de negócio. Se tiver "if de negócio" aqui, tá errado.
+  - SERVICE: só fala regra. Não importa nada do FastAPI — poderia ser
+             chamado por um CLI, um bot, um teste. Quando dá erro de
+             negócio, levanta DeckError/BoardError/AuthError.
+  - DB/STORAGE: só fala com os dados. SQL e arquivos moram aqui.
+
+  POR QUE ISSO IMPORTA (resposta de entrevista):
+  Camadas = poder trocar uma peça sem tocar nas outras.
+  Prova real no projeto: trocamos JSON por SQLite e os services de
+  dashboard/notes não mudaram UMA LINHA de lógica.
+
+====================================================================
+ 2. api/ — O BACKEND FASTAPI
+====================================================================
+
+api/main.py
+  - Cria o `app = FastAPI()`
+  - Registra os routers com include_router()
+  - ORDEM IMPORTA: decks usa /{deck} (catch-all) e precisa ser o
+    ÚLTIMO registrado, senão engole /api/session e /api/note
+  - @app.exception_handler: traduz erros de domínio (DeckError etc.)
+    pra resposta HTTP num lugar só — o service não conhece HTTP
+  - GET / serve o index.html (o front inteiro é um arquivo só)
+
+api/deps.py
+  - Ponto central de "injeção": guarda `con` (conexão SQLite) e
+    `storage` (SqliteStorage)
+  - init() cria schema + seed; é chamado no import e RECHAMADO pelos
+    testes pra apontar pra um banco temporário
+  - POR QUE É INTELIGENTE: os services acessam `deps.con` na hora da
+    chamada — então o teste troca o banco inteiro trocando um atributo
+
+api/db.py
+  - SCHEMA: as 7 tabelas (topics, sessions, journal, deck_topics,
+    cards, users, boards)
+  - _seed(): se o banco tá vazio, migra os JSONs de data/ pras tabelas
+    → MIGRAÇÃO AUTOMÁTICA, padrão usado em sistema real
+  - Todas as queries SQL de decks/boards ficam aqui (funções puras
+    que recebem a conexão)
+  - check_same_thread=False: o TestClient e o uvicorn rodam o app em
+    OUTRA thread — sem isso o SQLite explode com ProgrammingError
+
+api/schemas.py
+  - Modelos Pydantic dos BODIES de entrada (SessionIn, CardIn...)
+  - Pydantic valida automaticamente: body errado → 422 antes de
+    chegar no service. É a porta de entrada dos dados.
+
+api/routers/*.py  (5 arquivos)
+  - auth.py: /auth/register (só o 1º usuário!), /auth/login (emite
+    JWT), /auth/me, /auth/status + get_current_user (a dependency)
+  - roadmap.py: GET /api/roadmap, /api/activity, /api/topic/{id} e
+    os POSTs de progresso (tick, complete, day, item toggle, session,
+    note)
+  - decks.py: /api/bizus e /api/entrevistas — MESMO código pros dois
+    decks, o {deck} é parâmetro de rota
+  - boards.py: /api/boards — whiteboard e animações (save com
+    elements + frames)
+  - notes.py: /api/session e /api/note gerais
+  - DEPS = [Depends(get_current_user)] nos POSTs: o FastAPI roda a
+    verificação do token ANTES da rota — sem token válido, 401 e a
+    função nem executa
+
+api/services/*.py  (5 arquivos)
+  - dashboard.py: monta o roadmap (stats, fases, foco atual) — é a
+    regra mais complexa do projeto
+  - decks.py / boards.py: regra de negócio + validações; erros viram
+    DeckError/BoardError (exceções de domínio)
+  - notes.py: cria StudySession/JournalEntry (dataclasses do tracker/)
+  - auth.py: hash bcrypt (pwd_context), emissão/verificação de JWT
+    (jose), regra "register só se não houver usuário"
+  - MUTATE_TOPIC no dashboard: padrão "carrega → muta → salva" pra
+    todas as ações de progresso
+
+====================================================================
+ 3. AUTENTICAÇÃO — O CICLO COMPLETO
+====================================================================
+
+  register: senha → bcrypt.hash → users.password_hash
+            (a senha NUNCA é salva em texto — hash é mão única)
+  login:    verify(senha_digitada, hash_do_banco) → se ok, emite JWT
+            {"sub": nome, "exp": +8h} assinado com SECRET (HS256)
+  POST:     header "Authorization: Bearer <token>" →
+            get_current_user decodifica → assinatura ok? roda : 401
+
+  CONCEITOS QUE CAEM EM ENTREVISTA:
+  - JWT é ASSINADO, não criptografado → payload é legível por
+    qualquer um (cole o token em jwt.io). Só a assinatura é protegida.
+  - Stateless: o servidor não consulta o banco pra saber quem é —
+    a assinatura É a prova. Por isso escala.
+  - Erro genérico no login ("Nome ou senha incorretos" pros dois
+    casos) → não vaza se o usuário existe (anti-enumeração)
+  - SECRET vai em variável de ambiente (TRACKER_SECRET) — hardcoded
+    é só pra dev
+
+====================================================================
+ 4. BANCO DE DADOS — data/tracker.db
+====================================================================
+
+  topics       módulos do roadmap — items/study_dates ficam como
+               coluna JSON (trade-off: nunca consultamos "por partes")
+  sessions     sessões de estudo (date, minutes, note, topic)
+  journal      diário de aprendizado (date, text, topic)
+  deck_topics  os decks de flashcards (bizus + entrevistas)
+  cards        os flashcards (titulo, conteudo, board opcional)
+  users        1 usuário só — tracker pessoal
+  boards       quadros do whiteboard (elements + frames em JSON)
+
+  IMPORTANTE: data/*.json continuam existindo — são a FONTE DO SEED.
+  tracker.db está no .gitignore (dados são locais, não sobem pro Git).
+
+====================================================================
+ 5. tests/test_api.py — A SUITE (24 testes)
+====================================================================
+
+  TestClient(app): simula requisições HTTP SEM subir servidor —
+  roda o app inteiro (rotas + validação + auth) em memória.
+
+  fixture dados_isolados (autouse): roda ANTES de cada teste:
+    1. copia data/ pra pasta temporária
+    2. deps.init() aponta pra um tracker.db temporário — o teste
+       EXECUTA A MIGRAÇÃO JSON→SQLite de graça a cada run
+    3. registra usuário + faz login → todo teste já nasce autenticado
+    4. teardown: religa no banco real
+    → seus dados reais NUNCA são tocados pelos testes
+
+  O que os testes cobrem:
+    - auth: status, registro fechado (403), login genérico (401),
+      /me, POST sem token (401) e com token adulterado (401)
+    - GETs: index, roadmap, activity, topic, decks, boards
+    - escritas: day toggle, tick, complete, session, note, deck CRUD,
+      card roundtrip, board CRUD completo
+    - erros: 404 de recurso inexistente, 400 de validação
+
+  PADRÕES:
+    - @pytest.mark.parametrize: MESMO teste roda em bizus E
+      entrevistas (duas rotas, mesmo motor)
+    - testar CONTRATO, não implementação: os testes chamam HTTP e
+      checam status/JSON — se amanhã trocar SQLite por Postgres,
+      a suite continua valendo
+
+====================================================================
+ 6. tracker/ — O DOMÍNIO (código original em POO)
+====================================================================
+
+tracker/models.py
+  - Topic: módulo do roadmap. IMPORTANTE: status e contadores são
+    PROPERTIES derivadas dos items — não tem campo "status" salvo,
+    ele é calculado (lessons_done vs lessons_total)
+  - Roadmap: coleção de Topics (find, by_phase, current, progress)
+  - StudySession / JournalEntry: dataclasses simples
+  - toggle/tick/complete/toggle_study_date: as mutações de progresso
+
+tracker/storage.py
+  - Storage (ABC): o CONTRATO — load/save roadmap, sessions, journal
+  - JsonStorage: implementação original em arquivos JSON
+  - SqliteStorage: MESMA interface em SQL — prova viva de que
+    abstração permite trocar implementação sem quebrar consumidores
+
+tracker/cli.py + main.py
+  - A interface de terminal original (python main.py tick 8...)
+
+====================================================================
+ 7. web/ — O FRONT-END
+====================================================================
+
+web/index.html (arquivo ÚNICO, ~2900 linhas — SPA vanilla)
+  - Abas: Início (dashboard), Bizuário, Entrevistas, Quadro, IA Show,
+    Registrar (sessão/anotação)
+  - Whiteboard: canvas próprio com ferramentas (V/R/O/A/L/P/T),
+    pan/zoom, grid, export PNG — salva em /api/boards
+  - IA Show: boards com `frames` tocam como animação (player com
+    play/pausa, ~1.3s por frame)
+  - Flashcards: campo `board` renderiza uma cena do quadro no verso
+  - AUTH no front: wrapper no window.fetch injeta
+    "Authorization: Bearer <token>" do localStorage em toda /api/* —
+    e se alguma resposta vier 401, reabre o modal de login
+    (= um middleware do lado do cliente, sem precisar tocar nas
+    ~25 chamadas fetch existentes)
+
+web/server.py
+  - O servidor ORIGINAL em http.server puro (ainda funciona, :8001)
+  - Estudar ele DEPOIS de ver a api/ é o exercício perfeito: as
+    mesmas rotas escritas "na mão" — você vê o que o FastAPI faz
+    por você (roteamento, parse de JSON, status codes, docs)
+
+====================================================================
+ 8. FLUXO DE UMA REQUISIÇÃO (exemplo: POST /api/bizus/x/add)
+====================================================================
+
+  1. front: fetch("/api/bizus/x/add", {Authorization: Bearer tok})
+  2. router decks.py: Pydantic valida CardIn (titulo/conteudo/board)
+  3. DEPS: get_current_user decodifica o JWT → ok? segue : 401
+  4. service decks.add_card: valida regra (titulo+conteudo? deck
+     existe? board existe?) → erros viram DeckError
+  5. db.insert_card: INSERT no SQLite
+  6. resposta JSON do card criado
+  (se DeckError subir, o exception_handler do main.py traduz pra
+   400/404 — o service nunca soube o que é HTTP)
+
+====================================================================
+ 9. RESUMO — O QUE FALAR EM ENTREVISTA
+====================================================================
+
+  "Migrei um backend de http.server puro pra FastAPI mantendo o
+   contrato /api/* — o front não mudou. Arquitetura em camadas:
+   routers finos, services puros com exceções de domínio traduzidas
+   por exception handlers, storage atrás de uma interface ABC que me
+   permitiu trocar JSON por SQLite com seed automático. JWT stateless
+   protegendo escritas, GETs públicos. 24 testes de contrato rodando
+   contra banco temporário semeado pelos dados reais."
+
+  Cada frase dessa você consegue DEFENDER no código. É isso que
+  diferencia projeto de portfólio de tutorial copiado.
+====================================================================
