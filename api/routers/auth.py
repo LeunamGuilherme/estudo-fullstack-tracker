@@ -15,6 +15,10 @@ class UserIn(BaseModel):
     password: str
 
 
+class MeOut(BaseModel):
+    name: str
+
+
 def get_current_user(
     cred: HTTPAuthorizationCredentials | None = Depends(bearer),
 ) -> str:
@@ -45,6 +49,6 @@ def login(user: UserIn):
     return result
 
 
-@router.get("/me")
+@router.get("/me", response_model=MeOut)
 def me(user: str = Depends(get_current_user)):
     return {"name": user}

@@ -78,11 +78,15 @@ def roadmap() -> dict:
     }
 
 
-def activity() -> dict:
+def activity(limit: int | None = None) -> dict:
     roadmap = deps.storage.load_roadmap()
+    sessions = [vars(s) for s in reversed(deps.storage.load_sessions())]
+    journal = [vars(e) for e in reversed(deps.storage.load_journal())]
+    if limit is not None:
+        sessions, journal = sessions[:limit], journal[:limit]
     return {
-        "sessions": [vars(s) for s in reversed(deps.storage.load_sessions())],
-        "journal": [vars(e) for e in reversed(deps.storage.load_journal())],
+        "sessions": sessions,
+        "journal": journal,
         "topics": [
             {"id": t.id, "title": t.title, "phase": t.phase}
             for t in roadmap.topics

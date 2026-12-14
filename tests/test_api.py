@@ -154,10 +154,25 @@ def test_topic_inexistente_404():
 # ---------- sessões e notas ----------
 
 def test_session_validacao():
-    r = client.post("/api/session", json={"minutes": 0})
-    assert r.status_code == 400
-    r = client.post("/api/session", json={"minutes": -5})
-    assert r.status_code == 400
+    # minutes <= 0 agora falha no schema (Field(gt=0)) -> 422
+    assert client.post("/api/session",
+                       json={"minutes": 0}).status_code == 422
+    assert client.post("/api/session",
+                       json={"minutes": -5}).status_code == 422
+
+
+def test_validacao_declarativa_path_e_query():
+    # Path(ge=1): id 0/negativo nem chega na rota
+    assert client.get("/api/topic/0").status_code == 422
+    assert client.post("/api/topic/-1/tick").status_code == 422
+    # Query: limit fora do intervalo -> 422; dentro -> funciona
+    assert client.get("/api/activity?limit=0").status_code == 422
+    r = client.get("/api/activity?limit=2")
+    assert r.status_code == 200
+    assert len(r.json()["sessions"]) <= 2
+    # DayIn: formato de data inválido -> 422
+    assert client.post("/api/topic/1/day",
+                       json={"day": "13/13/2013"}).status_code == 422
 
 
 def test_session_cria_e_aparece_na_activity():

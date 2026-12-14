@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Depends
 
-from api.schemas import BoardIn, BoardSaveIn
+from api.schemas import BoardIn, BoardOut, BoardSaveIn
 from api.services import boards
 
 router = APIRouter(prefix="/api/boards", tags=["boards"])
@@ -11,7 +11,7 @@ from api.routers.auth import get_current_user
 DEPS = [Depends(get_current_user)]
 
 
-@router.get("")
+@router.get("", response_model=list[BoardOut])
 def list_boards():
     return boards.list_boards()
 

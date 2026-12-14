@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Depends
 
-from api.schemas import CardIn, DeckIn
+from api.schemas import CardIn, DeckIn, DeckOut
 from api.services import decks
 
 router = APIRouter(prefix="/api", tags=["decks"])
@@ -11,7 +11,7 @@ from api.routers.auth import get_current_user
 DEPS = [Depends(get_current_user)]
 
 
-@router.get("/{deck}")
+@router.get("/{deck}", response_model=list[DeckOut])
 def list_decks(deck: str):
     return decks.list_decks(deck)
 

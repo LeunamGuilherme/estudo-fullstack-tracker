@@ -1,6 +1,6 @@
 """api/routers/roadmap.py — /api/roadmap, /api/activity, /api/topic/*."""
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, Body, Depends, HTTPException, Path, Query
 
 from api.schemas import DayIn, NoteIn, SessionIn
 from api import deps
@@ -18,12 +18,12 @@ def get_roadmap():
 
 
 @router.get("/activity")
-def get_activity():
-    return dashboard.activity()
+def get_activity(limit: int | None = Query(default=None, ge=1, le=500)):
+    return dashboard.activity(limit)
 
 
 @router.get("/topic/{topic_id}")
-def get_topic(topic_id: int):
+def get_topic(topic_id: int = Path(ge=1)):
     data = dashboard.topic_detail(topic_id)
     if data is None:
         raise HTTPException(status_code=404, detail="módulo não encontrado")
@@ -38,7 +38,7 @@ def _mutate(topic_id: int, fn):
 
 
 @router.post("/topic/{topic_id}/item/{index}/toggle", dependencies=DEPS)
-def toggle_item(topic_id: int, index: int):
+def toggle_item(topic_id: int = Path(ge=1), index: int = Path(ge=0)):
     def m(t):
         try:
             t.toggle(index)
@@ -50,7 +50,7 @@ def toggle_item(topic_id: int, index: int):
 
 
 @router.post("/topic/{topic_id}/tick", dependencies=DEPS)
-def tick(topic_id: int):
+def tick(topic_id: int = Path(ge=1)):
     def m(t):
         t.tick()
         return dashboard.topic_dict(t)
@@ -59,7 +59,7 @@ def tick(topic_id: int):
 
 
 @router.post("/topic/{topic_id}/complete", dependencies=DEPS)
-def complete(topic_id: int):
+def complete(topic_id: int = Path(ge=1)):
     def m(t):
         t.complete()
         return dashboard.topic_dict(t)
@@ -68,7 +68,7 @@ def complete(topic_id: int):
 
 
 @router.post("/topic/{topic_id}/day", dependencies=DEPS)
-def toggle_day(topic_id: int, body: DayIn):
+def toggle_day(topic_id: int = Path(ge=1), body: DayIn = Body(...)):
     from datetime import date
 
     day = body.day.strip() or date.today().isoformat()
@@ -81,12 +81,7 @@ def toggle_day(topic_id: int, body: DayIn):
 
 
 @router.post("/topic/{topic_id}/session", dependencies=DEPS)
-def topic_session(topic_id: int, body: SessionIn):
-    if body.minutes <= 0:
-        raise HTTPException(
-            status_code=400,
-            detail="informe os minutos estudados (maior que zero)",
-        )
+def topic_session(topic_id: int = Path(ge=1), body: SessionIn = Body(...)):
     roadmap = deps.storage.load_roadmap()
     topic = roadmap.find(topic_id)
     if topic is None:
@@ -95,7 +90,7 @@ def topic_session(topic_id: int, body: SessionIn):
 
 
 @router.post("/topic/{topic_id}/note", dependencies=DEPS)
-def topic_note(topic_id: int, body: NoteIn):
+def topic_note(topic_id: int = Path(ge=1), body: NoteIn = Body(...)):
     if not body.text.strip():
         raise HTTPException(status_code=400, detail="anotação vazia")
     roadmap = deps.storage.load_roadmap()

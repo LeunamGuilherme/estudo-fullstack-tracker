@@ -13,11 +13,6 @@ DEPS = [Depends(get_current_user)]
 
 @router.post("/session", dependencies=DEPS)
 def add_session(body: SessionIn):
-    if body.minutes <= 0:
-        raise HTTPException(
-            status_code=400,
-            detail="informe os minutos estudados (maior que zero)",
-        )
     return notes.add_session(body.minutes, body.note, body.topic_id)
 
 

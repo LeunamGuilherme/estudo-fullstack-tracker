@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 
 class DeckIn(BaseModel):
@@ -25,9 +25,9 @@ class BoardSaveIn(BaseModel):
 
 
 class SessionIn(BaseModel):
-    minutes: int
-    note: str = ""
-    topic_id: int | None = None
+    minutes: int = Field(gt=0)
+    note: str = Field(default="", max_length=500)
+    topic_id: int | None = Field(default=None, ge=1)
 
 
 class NoteIn(BaseModel):
@@ -47,3 +47,25 @@ class DayIn(BaseModel):
             except ValueError:
                 raise ValueError("data inválida — use yyyy-mm-dd")
         return v
+
+
+# ---------- modelos de SAÍDA (response_model) ----------
+# Declaram o formato da resposta: documentam no /docs e FILTRAM
+# campos — se o service devolver algo a mais, não vaza.
+
+
+class DeckOut(BaseModel):
+    id: str
+    nome: str
+    total: int
+
+
+class BoardOut(BaseModel):
+    id: str
+    nome: str
+    total: int
+    frames: int = 0
+
+
+class MeOut(BaseModel):
+    name: str
