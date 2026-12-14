@@ -299,3 +299,41 @@ def test_board_erros():
     assert (
         client.post("/api/boards/falso/delete").status_code == 404
     )
+
+
+# ---------- regras de negócio (service direto, sem HTTP) ----------
+# O contrato HTTP a gente já cobre; aqui testamos a REGRA isolada —
+# se amanhã o service for chamado por um CLI/bot, esses testes valem.
+
+from api.services import auth as auth_svc
+from api.services import decks as decks_svc
+
+
+def test_service_add_card_sem_titulo_nem_conteudo():
+    with pytest.raises(decks_svc.DeckError) as e:
+        decks_svc.add_card("bizus", "python-basico", "  ", "  ", "")
+    assert e.value.status == 400
+
+
+def test_service_add_card_board_inexistente():
+    with pytest.raises(decks_svc.DeckError) as e:
+        decks_svc.add_card(
+            "bizus", "python-basico", "t", "", "quadro-falso"
+        )
+    assert e.value.status == 404
+
+
+def test_service_register_fecha_depois_do_primeiro():
+    # a fixture já registrou "tester" — o service barra o segundo
+    with pytest.raises(auth_svc.AuthError) as e:
+        auth_svc.register("outro", "x")
+    assert e.value.status == 403
+
+
+def test_service_decode_token_lixo():
+    assert auth_svc.decode_token("nao-e-jwt") is None
+
+
+def test_service_login_senha_errada_none():
+    assert auth_svc.login("tester", "errada") is None
+    assert auth_svc.login("ninguem", "x") is None
