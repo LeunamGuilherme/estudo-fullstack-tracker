@@ -1,4 +1,5 @@
 import json
+import sqlite3
 from abc import ABC, abstractmethod
 from pathlib import Path
 
@@ -118,3 +119,79 @@ class JsonStorage(Storage):
         data = self._load_data()
         data["journal"].append(vars(entry))
         self._save_data(data)
+
+
+class SqliteStorage(Storage):
+    """Storage em SQLite — recebe a conexão já com schema criado.
+
+    items e study_dates ficam como colunas JSON (trade-off consciente:
+    são listas de valor único por módulo, nunca consultadas por partes).
+    """
+
+    def __init__(self, con: sqlite3.Connection):
+        self.con = con
+
+    # --- roadmap ---
+    def load_roadmap(self) -> Roadmap:
+        rows = self.con.execute(
+            "SELECT id, title, phase, items, study_dates FROM topics ORDER BY id"
+        ).fetchall()
+        return Roadmap([
+            Topic(
+                id=r[0],
+                title=r[1],
+                phase=r[2],
+                items=json.loads(r[3]),
+                study_dates=json.loads(r[4]),
+            )
+            for r in rows
+        ])
+
+    def save_roadmap(self, roadmap: Roadmap) -> None:
+        self.con.execute("DELETE FROM topics")
+        self.con.executemany(
+            "INSERT INTO topics (id, title, phase, items, study_dates)"
+            " VALUES (?, ?, ?, ?, ?)",
+            [
+                (
+                    t.id,
+                    t.title,
+                    t.phase,
+                    json.dumps(t.items, ensure_ascii=False),
+                    json.dumps(t.study_dates),
+                )
+                for t in roadmap.topics
+            ],
+        )
+        self.con.commit()
+
+    # --- sessões e diário ---
+    def load_sessions(self) -> list[StudySession]:
+        rows = self.con.execute(
+            "SELECT date, minutes, note, topic FROM sessions ORDER BY rowid"
+        ).fetchall()
+        return [
+            StudySession(date=r[0], minutes=r[1], note=r[2], topic=r[3])
+            for r in rows
+        ]
+
+    def add_session(self, session: StudySession) -> None:
+        self.con.execute(
+            "INSERT INTO sessions (date, minutes, note, topic)"
+            " VALUES (?, ?, ?, ?)",
+            (session.date, session.minutes, session.note, session.topic),
+        )
+        self.con.commit()
+
+    def load_journal(self) -> list[JournalEntry]:
+        rows = self.con.execute(
+            "SELECT date, text, topic FROM journal ORDER BY rowid"
+        ).fetchall()
+        return [JournalEntry(date=r[0], text=r[1], topic=r[2]) for r in rows]
+
+    def add_journal_entry(self, entry: JournalEntry) -> None:
+        self.con.execute(
+            "INSERT INTO journal (date, text, topic) VALUES (?, ?, ?)",
+            (entry.date, entry.text, entry.topic),
+        )
+        self.con.commit()

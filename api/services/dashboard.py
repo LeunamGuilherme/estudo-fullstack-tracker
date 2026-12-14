@@ -6,7 +6,7 @@ JsonStorage (roadmap.json + progress.json).
 
 from datetime import date
 
-from api import deps
+from api import db, deps
 from tracker.models import Status
 
 STATUS_LABEL = {
@@ -36,7 +36,7 @@ def roadmap() -> dict:
     roadmap = deps.storage.load_roadmap()
     sessions = deps.storage.load_sessions()
     journal = deps.storage.load_journal()
-    bizus_data = deps.carregar_cards(deps.BIZUS)
+    bizus_total, bizus_topics = db.cards_stats(deps.con, "bizus")
 
     total_min = sum(s.minutes for s in sessions)
     today_iso = date.today().isocalendar()[:2]
@@ -47,9 +47,6 @@ def roadmap() -> dict:
     )
     in_progress_count = sum(
         1 for t in roadmap.topics if t.status is Status.EM_ANDAMENTO
-    )
-    bizus_total = sum(
-        len(t.get("bizus", [])) for t in bizus_data.get("topicos", [])
     )
     focus_topic = roadmap.current() or next(
         (t for t in roadmap.topics if t.status is Status.PENDENTE), None
@@ -68,7 +65,7 @@ def roadmap() -> dict:
             "sessions": len(sessions),
             "notes": len(journal),
             "bizus_total": bizus_total,
-            "bizus_topics": len(bizus_data.get("topicos", [])),
+            "bizus_topics": bizus_topics,
         },
         "focus": topic_dict(focus_topic) if focus_topic else None,
         "phases": [

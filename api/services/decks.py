@@ -1,7 +1,8 @@
-"""api/services/decks.py — bizuário e entrevistas (mesmo motor, 2 arquivos)."""
+"""api/services/decks.py — bizuário e entrevistas (mesmo motor, 2 decks)."""
 
-from api import deps
-from api.deps import CARDS_FILES
+from api import db, deps
+
+DECKS = {"bizus", "entrevistas"}
 
 
 class DeckError(Exception):
@@ -10,78 +11,60 @@ class DeckError(Exception):
         self.detail = detail
 
 
-def _cards_file(deck: str):
-    if deck not in CARDS_FILES:
+def _check(deck: str) -> None:
+    if deck not in DECKS:
         raise DeckError(404, "deck não encontrado")
-    return CARDS_FILES[deck]
 
 
 def list_decks(deck: str) -> list:
-    data = deps.carregar_cards(_cards_file(deck))
-    return [
-        {"id": t["id"], "nome": t["nome"], "total": len(t["bizus"])}
-        for t in data["topicos"]
-    ]
+    _check(deck)
+    return db.list_deck_topics(deps.con, deck)
 
 
 def get_deck(deck: str, topico_id: str) -> dict:
-    data = deps.carregar_cards(_cards_file(deck))
-    t = deps.topico(data, topico_id)
+    _check(deck)
+    t = db.get_deck_topic(deps.con, deck, topico_id)
     if t is None:
         raise DeckError(404, "tópico não encontrado")
     return t
 
 
 def create_deck(deck: str, nome: str) -> dict:
+    _check(deck)
     nome = nome.strip()
     if not nome:
         raise DeckError(400, "nome vazio")
     tid = deps.slug(nome)
     if not tid:
         raise DeckError(400, "nome inválido")
-    cards_file = _cards_file(deck)
-    data = deps.carregar_cards(cards_file)
-    if deps.topico(data, tid):
+    if db.deck_topic_exists(deps.con, deck, tid):
         raise DeckError(400, "tópico já existe")
-    novo = {"id": tid, "nome": nome, "bizus": []}
-    data["topicos"].append(novo)
-    deps.salvar_cards(cards_file, data)
-    return novo
+    return db.create_deck_topic(deps.con, deck, tid, nome)
 
 
 def add_card(deck: str, topico_id: str, titulo: str, conteudo: str,
              board: str) -> dict:
+    _check(deck)
     titulo, conteudo, board = titulo.strip(), conteudo.strip(), board.strip()
     if not titulo or (not conteudo and not board):
         raise DeckError(400, "título e conteúdo são obrigatórios")
-    cards_file = _cards_file(deck)
-    data = deps.carregar_cards(cards_file)
-    t = deps.topico(data, topico_id)
-    if t is None:
+    if not db.deck_topic_exists(deps.con, deck, topico_id):
         raise DeckError(404, "tópico não encontrado")
     bizu = {
-        "id": max((b["id"] for b in t["bizus"]), default=0) + 1,
+        "id": db.next_card_id(deps.con, deck, topico_id),
         "titulo": titulo,
         "conteudo": conteudo,
     }
     if board:
-        boards = deps.carregar_boards()
-        if deps.board(boards, board) is None:
+        if not db.board_exists(deps.con, board):
             raise DeckError(404, "quadro não encontrado")
         bizu["board"] = board
-    t["bizus"].append(bizu)
-    deps.salvar_cards(cards_file, data)
-    return bizu
+    return db.insert_card(deps.con, deck, topico_id, bizu)
 
 
 def delete_card(deck: str, topico_id: str, bizu_id: int) -> None:
-    cards_file = _cards_file(deck)
-    data = deps.carregar_cards(cards_file)
-    t = deps.topico(data, topico_id)
-    if t is None:
+    _check(deck)
+    if not db.deck_topic_exists(deps.con, deck, topico_id):
         raise DeckError(404, "tópico não encontrado")
-    antes = len(t["bizus"])
-    t["bizus"] = [b for b in t["bizus"] if b["id"] != bizu_id]
-    if len(t["bizus"]) == antes:
+    if not db.delete_card(deps.con, deck, topico_id, bizu_id):
         raise DeckError(404, "bizu não encontrado")
-    deps.salvar_cards(cards_file, data)

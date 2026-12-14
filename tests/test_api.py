@@ -14,27 +14,24 @@ from fastapi.testclient import TestClient
 
 from api import deps
 from api.main import app
-from tracker.storage import JsonStorage
 
 client = TestClient(app)
 DATA = Path(__file__).resolve().parent.parent / "data"
 
 
 @pytest.fixture(autouse=True)
-def dados_isolados(tmp_path, monkeypatch):
-    """Redireciona toda a persistência pra uma cópia temporária."""
-    tmp_data = tmp_path / "data"
-    shutil.copytree(DATA, tmp_data)
+def dados_isolados(tmp_path):
+    """Banco temporário semeado por uma cópia dos JSONs reais.
 
-    monkeypatch.setattr(deps, "storage", JsonStorage(tmp_data))
-    monkeypatch.setattr(deps, "BOARDS", tmp_data / "boards.json")
-    monkeypatch.setattr(deps, "BIZUS", tmp_data / "bizus.json")
-    monkeypatch.setattr(deps, "ENTREVISTAS", tmp_data / "entrevistas.json")
-    originais = dict(deps.CARDS_FILES)
-    deps.CARDS_FILES["bizus"] = tmp_data / "bizus.json"
-    deps.CARDS_FILES["entrevistas"] = tmp_data / "entrevistas.json"
+    Cada teste roda a migração JSON -> SQLite do zero — nada toca
+    nos arquivos nem no tracker.db de verdade.
+    """
+    tmp_data = tmp_path / "data"
+    shutil.copytree(DATA, tmp_data,
+                    ignore=shutil.ignore_patterns("tracker.db"))
+    deps.init(tmp_path / "tracker.db", tmp_data)
     yield
-    deps.CARDS_FILES.update(originais)
+    deps.init()  # religa no banco real
 
 
 # ---------- básicos ----------
