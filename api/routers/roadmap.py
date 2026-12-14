@@ -1,12 +1,15 @@
 """api/routers/roadmap.py — /api/roadmap, /api/activity, /api/topic/*."""
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 
 from api.schemas import DayIn, NoteIn, SessionIn
 from api import deps
 from api.services import dashboard, notes
 
 router = APIRouter(prefix="/api", tags=["roadmap"])
+
+from api.routers.auth import get_current_user
+DEPS = [Depends(get_current_user)]
 
 
 @router.get("/roadmap")
@@ -34,7 +37,7 @@ def _mutate(topic_id: int, fn):
     return result
 
 
-@router.post("/topic/{topic_id}/item/{index}/toggle")
+@router.post("/topic/{topic_id}/item/{index}/toggle", dependencies=DEPS)
 def toggle_item(topic_id: int, index: int):
     def m(t):
         try:
@@ -46,7 +49,7 @@ def toggle_item(topic_id: int, index: int):
     return _mutate(topic_id, m)
 
 
-@router.post("/topic/{topic_id}/tick")
+@router.post("/topic/{topic_id}/tick", dependencies=DEPS)
 def tick(topic_id: int):
     def m(t):
         t.tick()
@@ -55,7 +58,7 @@ def tick(topic_id: int):
     return _mutate(topic_id, m)
 
 
-@router.post("/topic/{topic_id}/complete")
+@router.post("/topic/{topic_id}/complete", dependencies=DEPS)
 def complete(topic_id: int):
     def m(t):
         t.complete()
@@ -64,7 +67,7 @@ def complete(topic_id: int):
     return _mutate(topic_id, m)
 
 
-@router.post("/topic/{topic_id}/day")
+@router.post("/topic/{topic_id}/day", dependencies=DEPS)
 def toggle_day(topic_id: int, body: DayIn):
     from datetime import date
 
@@ -77,7 +80,7 @@ def toggle_day(topic_id: int, body: DayIn):
     return _mutate(topic_id, m)
 
 
-@router.post("/topic/{topic_id}/session")
+@router.post("/topic/{topic_id}/session", dependencies=DEPS)
 def topic_session(topic_id: int, body: SessionIn):
     if body.minutes <= 0:
         raise HTTPException(
@@ -91,7 +94,7 @@ def topic_session(topic_id: int, body: SessionIn):
     return notes.add_session(body.minutes, body.note, None, topic.title)
 
 
-@router.post("/topic/{topic_id}/note")
+@router.post("/topic/{topic_id}/note", dependencies=DEPS)
 def topic_note(topic_id: int, body: NoteIn):
     if not body.text.strip():
         raise HTTPException(status_code=400, detail="anotação vazia")

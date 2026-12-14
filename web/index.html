@@ -2953,5 +2953,78 @@
   window.home = home;
   home();
 </script>
+
+<!-- ============ AUTH (JWT) ============ -->
+<div id="auth-modal" style="display:none;position:fixed;inset:0;background:rgba(10,14,20,.72);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:#151b26;border:1px solid #2a3550;border-radius:14px;padding:28px 30px;width:320px;color:#dbe4f5;font-family:inherit;">
+    <h2 style="margin:0 0 4px;font-size:18px;">Entrar no tracker</h2>
+    <p id="auth-sub" style="margin:0 0 16px;font-size:12px;color:#7c8bb0;"></p>
+    <input id="auth-name" placeholder="nome" style="width:100%;box-sizing:border-box;margin-bottom:10px;padding:9px 12px;border-radius:8px;border:1px solid #2a3550;background:#0d1420;color:#dbe4f5;">
+    <input id="auth-pass" type="password" placeholder="senha" style="width:100%;box-sizing:border-box;margin-bottom:14px;padding:9px 12px;border-radius:8px;border:1px solid #2a3550;background:#0d1420;color:#dbe4f5;">
+    <button onclick="authLogin()" style="width:100%;padding:10px;border:none;border-radius:8px;background:#4f7cff;color:#fff;font-weight:600;cursor:pointer;">Entrar</button>
+    <button id="auth-reg" onclick="authRegister()" style="display:none;width:100%;margin-top:8px;padding:10px;border:1px solid #4f7cff;border-radius:8px;background:transparent;color:#4f7cff;font-weight:600;cursor:pointer;">Criar conta</button>
+    <p id="auth-err" style="margin:10px 0 0;font-size:12px;color:#ff7c7c;min-height:14px;"></p>
+  </div>
+</div>
+<script>
+  // ---- fetch wrapper: injeta o JWT em toda chamada /api ----
+  const _fetch = window.fetch.bind(window);
+  window.fetch = (url, opts = {}) => {
+    const token = localStorage.getItem("tracker_token");
+    if (token && String(url).startsWith("/api")) {
+      opts.headers = { ...(opts.headers || {}), Authorization: "Bearer " + token };
+    }
+    return _fetch(url, opts).then(r => {
+      if (r.status === 401 && String(url).startsWith("/api")) authShow();
+      return r;
+    });
+  };
+
+  function authShow() {
+    document.getElementById("auth-modal").style.display = "flex";
+    fetch("/auth/status").then(r => r.json()).then(s => {
+      const primeiro = s.users === 0;
+      document.getElementById("auth-sub").textContent = primeiro
+        ? "Primeiro acesso — crie sua conta."
+        : "Suas anotações estão protegidas.";
+      document.getElementById("auth-reg").style.display = primeiro ? "block" : "none";
+    });
+  }
+  function authErr(msg) { document.getElementById("auth-err").textContent = msg; }
+  function authOk(token) {
+    localStorage.setItem("tracker_token", token);
+    document.getElementById("auth-modal").style.display = "none";
+    authErr("");
+  }
+  async function authLogin() {
+    const r = await _fetch("/auth/login", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: document.getElementById("auth-name").value,
+        password: document.getElementById("auth-pass").value,
+      }),
+    });
+    if (r.ok) authOk((await r.json()).access_token);
+    else authErr((await r.json()).detail || "falha no login");
+  }
+  async function authRegister() {
+    const r = await _fetch("/auth/register", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: document.getElementById("auth-name").value,
+        password: document.getElementById("auth-pass").value,
+      }),
+    });
+    if (r.ok) { authErr(""); await authLogin(); }
+    else authErr((await r.json()).detail || "falha no registro");
+  }
+  document.getElementById("auth-pass").addEventListener("keydown", e => {
+    if (e.key === "Enter") authLogin();
+  });
+
+  // sem token salvo -> mostra login ao carregar
+  if (!localStorage.getItem("tracker_token")) authShow();
+</script>
+
 </body>
 </html>

@@ -45,6 +45,11 @@ CREATE TABLE IF NOT EXISTS cards (
     ordem INTEGER NOT NULL,
     PRIMARY KEY (deck, topico_id, id)
 );
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY,
+    name TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS boards (
     id TEXT PRIMARY KEY,
     nome TEXT NOT NULL,

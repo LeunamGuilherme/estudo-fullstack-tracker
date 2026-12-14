@@ -1,0 +1,9 @@
+bcrypt==5.1.0
+fastapi==0.168.0
+httpx==0.29.0
+passlib==1.9.6
+pydantic==2.14.4
+pydantic_core==2.50.5
+pytest==9.2.0
+python-jose==3.5.0
+uvicorn==0.57.0

@@ -30,8 +30,60 @@ def dados_isolados(tmp_path):
     shutil.copytree(DATA, tmp_data,
                     ignore=shutil.ignore_patterns("tracker.db"))
     deps.init(tmp_path / "tracker.db", tmp_data)
+
+    # todo teste já nasce autenticado — os POSTs exigem token
+    client.post("/auth/register", json={"name": "tester", "password": "123"})
+    token = client.post(
+        "/auth/login", json={"name": "tester", "password": "123"}
+    ).json()["access_token"]
+    client.headers["Authorization"] = f"Bearer {token}"
     yield
+    client.headers.pop("Authorization", None)
     deps.init()  # religa no banco real
+
+
+# ---------- auth ----------
+
+def test_auth_status_e_registro_fechado():
+    # a fixture já registrou "tester" — segundo registro é bloqueado
+    assert client.get("/auth/status").json() == {"users": 1}
+    r = client.post("/auth/register",
+                    json={"name": "outro", "password": "x"})
+    assert r.status_code == 403
+
+
+def test_auth_login_errado_generico():
+    r1 = client.post("/auth/login",
+                     json={"name": "tester", "password": "errada"})
+    r2 = client.post("/auth/login",
+                     json={"name": "ninguem", "password": "x"})
+    assert r1.status_code == r2.status_code == 401
+    assert r1.json() == r2.json()
+
+
+def test_auth_me():
+    token = client.headers["Authorization"].split()[1]
+    r = client.get("/auth/me")
+    assert r.status_code == 200
+    assert r.json() == {"name": "tester"}
+
+
+def test_post_sem_token_401():
+    salvo = client.headers.pop("Authorization")
+    try:
+        assert client.post("/api/session",
+                           json={"minutes": 10}).status_code == 401
+        assert client.post("/api/boards",
+                           json={"nome": "x"}).status_code == 401
+        assert client.post("/api/topic/1/tick").status_code == 401
+        # token adulterado também barra
+        client.headers["Authorization"] = "Bearer token.falso.123"
+        assert client.post("/api/session",
+                           json={"minutes": 10}).status_code == 401
+        # GETs continuam públicos (dashboard carrega sem login)
+        assert client.get("/api/roadmap").status_code == 200
+    finally:
+        client.headers["Authorization"] = salvo
 
 
 # ---------- básicos ----------
