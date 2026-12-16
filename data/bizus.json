@@ -171,6 +171,77 @@
           "conteudo": "encheu ~2/3 -> tabela dobra + rehash de tudo"
         }
       ]
+    },
+    {
+      "id": "sql",
+      "nome": "SQL",
+      "bizus": [
+        {
+          "id": 1,
+          "titulo": "Encerramento de consulta (;)",
+          "conteudo": "Por que colocar ponto e vírgula logo após o FROM ou ORDER BY gera o erro Incomplete SQL query?\n\nPorque o ponto e vírgula encerra o comando inteiro. Tudo o que vier depois é lido como uma nova consulta isolada e incompleta. Ele deve ficar apenas no final da query."
+        },
+        {
+          "id": 2,
+          "titulo": "Igualdade exata vs padrão",
+          "conteudo": "Qual a diferença entre usar = e LIKE na cláusula WHERE para filtrar textos?\n\n= busca apenas correspondência exata. LIKE permite buscar padrões de texto usando curingas, como %."
+        },
+        {
+          "id": 3,
+          "titulo": "Curinga % no LIKE",
+          "conteudo": "O que o símbolo % representa em WHERE Title LIKE 'Toy Story%'?\n\nQualquer sequência de caracteres após \"Toy Story\", incluindo nenhum caractere, espaços ou números como 2 e 3."
+        },
+        {
+          "id": 4,
+          "titulo": "Aspas em SQL",
+          "conteudo": "Qual tipo de aspas é o padrão oficial do SQL para valores de texto (strings)?\n\nAspas simples ('texto')."
+        },
+        {
+          "id": 5,
+          "titulo": "Remover duplicatas",
+          "conteudo": "Como listar os valores de uma coluna sem repetições em SQL?\n\nUsando SELECT DISTINCT nome_da_coluna FROM tabela. Não se usa LIMIT para remover duplicatas."
+        },
+        {
+          "id": 6,
+          "titulo": "SELECT * vs DISTINCT coluna",
+          "conteudo": "Por que usar SELECT DISTINCT Director em vez de SELECT * quando o objetivo é listar apenas os diretores sem duplicatas?\n\nPorque SELECT * retorna todas as colunas da tabela, mantendo linhas repetidas se os outros campos forem diferentes. Especificar a coluna garante que o DISTINCT filtre apenas os diretores."
+        },
+        {
+          "id": 7,
+          "titulo": "Ordem das cláusulas",
+          "conteudo": "Qual é a ordem obrigatória das cláusulas SELECT, FROM, WHERE, ORDER BY, LIMIT e OFFSET em uma consulta SQL?\n\nSELECT → FROM → WHERE → ORDER BY → LIMIT → OFFSET. Erro comum: colocar WHERE depois de ORDER BY."
+        },
+        {
+          "id": 8,
+          "titulo": "Paginação LIMIT + OFFSET",
+          "conteudo": "Como pegar os próximos 5 resultados de uma lista ordenada (do 6º ao 10º item)?\n\nUsando LIMIT 5 OFFSET 5. O OFFSET 5 pula os 5 primeiros registros e o LIMIT 5 retorna os 5 seguintes."
+        },
+        {
+          "id": 9,
+          "titulo": "Ordenação ASC e DESC",
+          "conteudo": "Como ordenar resultados em ordem alfabética (A–Z) ou do menor para o maior, e como inverter essa ordem?\n\nORDER BY coluna ASC (crescente / A–Z) e ORDER BY coluna DESC (decrescente / Z–A ou mais recente para mais antigo)."
+        },
+        {
+          "id": 10,
+          "titulo": "Longitude e ordenação",
+          "conteudo": "Em longitudes negativas (como na América do Norte), como filtrar cidades mais a oeste de um ponto e ordená-las de oeste para leste?\n\nQuanto mais a oeste, menor (mais negativo) é o número. Filtra-se com WHERE Longitude < valor e ordena-se de oeste para leste com ORDER BY Longitude ASC."
+        },
+        {
+          "id": 11,
+          "titulo": "Subconsulta no WHERE",
+          "conteudo": "Como comparar uma coluna com o valor de outra linha da mesma tabela sem digitar o número manualmente (ex.: cidades a oeste de Chicago)?\n\nUsando uma subconsulta no WHERE: WHERE Longitude < (SELECT Longitude FROM North_american_cities WHERE City = 'Chicago')."
+        },
+        {
+          "id": 12,
+          "titulo": "NULL com =",
+          "conteudo": "É possível filtrar valores nulos com WHERE coluna = NULL?\n\nNão. Comparações com NULL sempre resultam em desconhecido, nunca verdadeiro. O correto é WHERE coluna IS NULL (ou IS NOT NULL)."
+        },
+        {
+          "id": 13,
+          "titulo": "ORDER BY sem ASC/DESC",
+          "conteudo": "Se eu usar ORDER BY coluna sem escrever ASC nem DESC, qual a ordem padrão?\n\nASC (crescente). O DESC precisa ser explícito quando você quer decrescente."
+        }
+      ]
     }
   ]
 }

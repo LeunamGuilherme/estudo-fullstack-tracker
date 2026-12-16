@@ -343,37 +343,39 @@
       "phase": "Back-end e arquitetura",
       "items": [
         {
-          "title": "Lição 1",
+          "title": "Instalar o PostgreSQL",
+          "done": true,
+          "date": "2026-12-16"
+        },
+        {
+          "title": "Modelar tabelas com relacionamento",
           "done": false,
           "date": null
         },
         {
-          "title": "Lição 2",
+          "title": "Escrever consultas com JOIN e criar um índice",
           "done": false,
           "date": null
         },
         {
-          "title": "Lição 3",
+          "title": "Conectar a API ao banco com o ORM da sua stack",
           "done": false,
           "date": null
         },
         {
-          "title": "Lição 4",
+          "title": "Criar e rodar migrações",
           "done": false,
           "date": null
         },
         {
-          "title": "Lição 5",
-          "done": false,
-          "date": null
-        },
-        {
-          "title": "Lição 6",
+          "title": "Salvar e buscar dados no MongoDB ou usar o Redis como cache",
           "done": false,
           "date": null
         }
       ],
-      "study_dates": []
+      "study_dates": [
+        "2026-12-16"
+      ]
     },
     {
       "id": 11,
