@@ -1,0 +1,6 @@
+RESUMO DE ESTUDOS
+===============
+
+16/12 - Comecei SQL e NoSQL (mod. 10). Instalei PostgreSQL. SQLBolt até a lição 6 (JOINs).
+
+29/12 -
